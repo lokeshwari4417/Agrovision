@@ -34,10 +34,12 @@ export default function ReportGenerator() {
   const availableSections = [
     {
       key: 'disease',
-      label: 'AI Disease Detection',
+      label: 'Leaf Disease / Visual Assessment',
       record: latest.diseaseRecord,
       summary: latest.diseaseRecord
-        ? `${latest.diseaseRecord.topPrediction?.disease} (${((latest.diseaseRecord.topPrediction?.confidence || 0) * 100).toFixed(1)}%)`
+        ? latest.diseaseRecord.mode === 'tfjs' && latest.diseaseRecord.topPrediction
+          ? `${latest.diseaseRecord.topPrediction.disease} (${((latest.diseaseRecord.topPrediction.confidence || 0) * 100).toFixed(1)}%)`
+          : `${latest.diseaseRecord.visualAssessment?.status || 'Visual Assessment'} (Green ${latest.diseaseRecord.visualAssessment?.proportions?.greenPct ?? 0}%)`
         : null,
     },
     {
@@ -45,7 +47,9 @@ export default function ReportGenerator() {
       label: 'Healthy Leaf Verification',
       record: latest.healthyRecord,
       summary: latest.healthyRecord
-        ? `${latest.healthyRecord.crop} — ${latest.healthyRecord.isHealthy ? 'Healthy' : latest.healthyRecord.condition}`
+        ? latest.healthyRecord.mode === 'tfjs'
+          ? `${latest.healthyRecord.crop} — ${latest.healthyRecord.isHealthy ? 'Healthy' : latest.healthyRecord.condition}`
+          : `${latest.healthyRecord.visualAssessment?.status || latest.healthyRecord.condition}`
         : null,
     },
     {

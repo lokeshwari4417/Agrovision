@@ -8,6 +8,8 @@ import { generateFertilizerGuidance } from '../src/algorithms/fertilizerAlgorith
 import { CROPS_DATA, getCropById } from '../src/data/cropsData.js';
 import { getDiseaseInfo } from '../src/data/diseasesData.js';
 import { storageService } from '../src/services/storageService.js';
+import { analyzeLeafPixels } from '../src/services/leafColorAnalyzer.js';
+import { validateImageFile } from '../src/services/imagePreprocessing.js';
 
 // Mock window.localStorage for Node test environment
 function createMockStorage(initial = {}) {
@@ -166,4 +168,61 @@ test('LocalStorage service handles corrupted JSON safely and supports task CRUD'
   assert.equal(storageService.getSoilAnalyses().length, 1);
   storageService.clearAllActivityData();
   assert.equal(storageService.getSoilAnalyses().length, 0);
+});
+
+function buildSolidRgba(width, height, r, g, b, a = 255) {
+  const buf = new Uint8ClampedArray(width * height * 4);
+  for (let i = 0; i < buf.length; i += 4) {
+    buf[i] = r;
+    buf[i + 1] = g;
+    buf[i + 2] = b;
+    buf[i + 3] = a;
+  }
+  return buf;
+}
+
+test('Canvas leaf analyzer classifies healthy, stressed, damaged, unrelated, and invalid buffers', () => {
+  // 1. Healthy green leaf (uniform lush green)
+  const healthyBuf = buildSolidRgba(20, 20, 56, 138, 62);
+  const healthyRes = analyzeLeafPixels(healthyBuf, 20, 20);
+  assert.equal(healthyRes.status, 'Appears Healthy');
+  assert.ok(healthyRes.proportions.greenPct >= 90);
+
+  // 2. Stressed leaf (70% green + 30% yellow)
+  const stressedBuf = buildSolidRgba(20, 20, 56, 138, 62);
+  for (let i = 0; i < 120 * 4; i += 4) {
+    stressedBuf[i] = 225;
+    stressedBuf[i + 1] = 205;
+    stressedBuf[i + 2] = 55;
+  }
+  const stressedRes = analyzeLeafPixels(stressedBuf, 20, 20);
+  assert.equal(stressedRes.status, 'Possible Leaf Stress');
+  assert.ok(stressedRes.proportions.yellowPct >= 25);
+
+  // 3. Damaged leaf (60% green + 40% brown)
+  const damagedBuf = buildSolidRgba(20, 20, 56, 138, 62);
+  for (let i = 0; i < 160 * 4; i += 4) {
+    damagedBuf[i] = 128;
+    damagedBuf[i + 1] = 74;
+    damagedBuf[i + 2] = 42;
+  }
+  const damagedRes = analyzeLeafPixels(damagedBuf, 20, 20);
+  assert.equal(damagedRes.status, 'Possible Leaf Damage');
+  assert.ok(damagedRes.proportions.brownPct >= 30);
+
+  // 4. Unrelated image (e.g. blue sky)
+  const skyBuf = buildSolidRgba(20, 20, 90, 165, 235);
+  const skyRes = analyzeLeafPixels(skyBuf, 20, 20);
+  assert.equal(skyRes.status, 'Unable to Determine');
+
+  // 5. Invalid / empty buffer
+  const emptyRes = analyzeLeafPixels(null, 0, 0);
+  assert.equal(emptyRes.status, 'Unable to Determine');
+});
+
+test('Image file validation rejects invalid types and oversized files', () => {
+  assert.equal(validateImageFile({ name: 'doc.pdf', type: 'application/pdf', size: 1024 }).valid, false);
+  assert.equal(validateImageFile({ name: 'huge.jpg', type: 'image/jpeg', size: 15 * 1024 * 1024 }).valid, false);
+  assert.equal(validateImageFile({ name: 'empty.png', type: 'image/png', size: 0 }).valid, false);
+  assert.equal(validateImageFile({ name: 'leaf.webp', type: 'image/webp', size: 250_000 }).valid, true);
 });

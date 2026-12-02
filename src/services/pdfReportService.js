@@ -71,27 +71,30 @@ export function generateAgroVisionPdf({
 
   y = 38;
 
-  // 1. AI Disease Detection
+  // 1. Leaf Detection / Visual Assessment
   if (diseaseRecord) {
-    addSectionHeader('1. AI Plant Disease Detection');
-    const top = diseaseRecord.topPrediction;
-    addWrappedLines([
-      `Analyzed At: ${new Date(diseaseRecord.timestamp).toLocaleString()}`,
-      `Primary Classification: ${top?.disease || 'N/A'} (${top?.crop || 'Plant'})`,
-      `Confidence Score: ${((top?.confidence || 0) * 100).toFixed(2)}%`,
-      `Summary: ${top?.summary || ''}`,
-    ]);
-    if (diseaseRecord.imageDataUrl) {
-      try {
-        ensureSpace(46);
-        doc.addImage(diseaseRecord.imageDataUrl, 'JPEG', margin + 1, y, 42, 42);
-        y += 46;
-      } catch {
-        // Skip image if encoding unsupported
+    addSectionHeader('1. Leaf Health & Visual Assessment');
+    if (diseaseRecord.mode === 'tfjs' && diseaseRecord.topPrediction) {
+      const top = diseaseRecord.topPrediction;
+      addWrappedLines([
+        `Analyzed At: ${new Date(diseaseRecord.timestamp).toLocaleString()}`,
+        `Primary Classification: ${top?.disease || 'N/A'} (${top?.crop || 'Plant'})`,
+        `Model Confidence: ${((top?.confidence || 0) * 100).toFixed(2)}%`,
+        `Summary: ${top?.summary || ''}`,
+      ]);
+      if (top?.prevention?.length) {
+        addWrappedLines(['Recommended Preventive Guidance:', ...top.prevention.map((p) => `• ${p}`)]);
       }
-    }
-    if (top?.prevention?.length) {
-      addWrappedLines(['Recommended Preventive Guidance:', ...top.prevention.map((p) => `• ${p}`)]);
+    } else if (diseaseRecord.visualAssessment) {
+      const va = diseaseRecord.visualAssessment;
+      addWrappedLines([
+        `Analyzed At: ${new Date(diseaseRecord.timestamp).toLocaleString()}`,
+        `Assessment Mode: Browser Canvas Visual Color Analysis (Approximate)`,
+        `Estimated Status: ${va.status} (Variation: ${va.variationLabel})`,
+        `Color Distribution: Green ${va.proportions.greenPct}% | Yellow ${va.proportions.yellowPct}% | Brown ${va.proportions.brownPct}% | Other ${va.proportions.otherPct}%`,
+        `Observation: ${va.explanation}`,
+        ...va.recommendations.map((r) => `• ${r}`),
+      ]);
     }
     y += 3;
   }
@@ -99,11 +102,21 @@ export function generateAgroVisionPdf({
   // 2. Healthy Leaf Check
   if (healthyRecord) {
     addSectionHeader('2. Healthy Leaf Verification');
-    addWrappedLines([
-      `Analyzed At: ${new Date(healthyRecord.timestamp).toLocaleString()}`,
-      `Crop: ${healthyRecord.crop || 'Plant'} | Status: ${healthyRecord.isHealthy ? 'Healthy' : healthyRecord.condition}`,
-      `Confidence Score: ${((healthyRecord.confidence || 0) * 100).toFixed(2)}%`,
-    ]);
+    if (healthyRecord.mode === 'tfjs') {
+      addWrappedLines([
+        `Analyzed At: ${new Date(healthyRecord.timestamp).toLocaleString()}`,
+        `Crop: ${healthyRecord.crop || 'Plant'} | Status: ${healthyRecord.isHealthy ? 'Healthy' : healthyRecord.condition}`,
+        `Model Confidence: ${((healthyRecord.confidence || 0) * 100).toFixed(2)}%`,
+      ]);
+    } else if (healthyRecord.visualAssessment) {
+      const va = healthyRecord.visualAssessment;
+      addWrappedLines([
+        `Analyzed At: ${new Date(healthyRecord.timestamp).toLocaleString()}`,
+        `Estimated Status: ${va.status}`,
+        `Color Distribution: Green ${va.proportions.greenPct}% | Yellow ${va.proportions.yellowPct}% | Brown ${va.proportions.brownPct}%`,
+        `Note: ${va.disclaimer}`,
+      ]);
+    }
     y += 3;
   }
 

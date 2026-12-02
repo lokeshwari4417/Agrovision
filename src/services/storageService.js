@@ -175,17 +175,29 @@ export const storageService = {
     const items = [
       ...safeReadArray(STORAGE_KEYS.DISEASE_ANALYSES).map((d) => ({
         id: d.id,
-        type: 'Disease Detection',
-        title: `${d.topPrediction?.disease || 'Leaf'} (${d.topPrediction?.crop || 'Plant'})`,
-        detail: `Confidence: ${((d.topPrediction?.confidence || 0) * 100).toFixed(1)}%`,
+        type: 'Leaf Detection',
+        title:
+          d.mode === 'tfjs' && d.topPrediction
+            ? `${d.topPrediction.disease} (${d.topPrediction.crop})`
+            : d.visualAssessment?.status || 'Visual Leaf Assessment',
+        detail:
+          d.mode === 'tfjs' && d.topPrediction
+            ? `Confidence: ${((d.topPrediction.confidence || 0) * 100).toFixed(1)}%`
+            : `Green ${d.visualAssessment?.proportions?.greenPct ?? 0}% • Yellow ${d.visualAssessment?.proportions?.yellowPct ?? 0}%`,
         timestamp: d.timestamp,
         route: '/disease-detection',
       })),
       ...safeReadArray(STORAGE_KEYS.HEALTHY_ANALYSES).map((h) => ({
         id: h.id,
         type: 'Healthy Leaf Check',
-        title: `${h.crop || 'Leaf'} — ${h.isHealthy ? 'Healthy' : h.condition || 'Check'}`,
-        detail: `Confidence: ${((h.confidence || 0) * 100).toFixed(1)}%`,
+        title:
+          h.mode === 'tfjs'
+            ? `${h.crop || 'Leaf'} — ${h.isHealthy ? 'Healthy' : h.condition || 'Check'}`
+            : h.visualAssessment?.status || h.condition || 'Visual Check',
+        detail:
+          h.mode === 'tfjs' && typeof h.confidence === 'number'
+            ? `Confidence: ${(h.confidence * 100).toFixed(1)}%`
+            : `Green ${h.visualAssessment?.proportions?.greenPct ?? 0}% • Brown ${h.visualAssessment?.proportions?.brownPct ?? 0}%`,
         timestamp: h.timestamp,
         route: '/healthy-leaf',
       })),
