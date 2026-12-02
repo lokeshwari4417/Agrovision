@@ -30,16 +30,16 @@ export function generateAgroVisionPdf({
 
   const addSectionHeader = (title) => {
     ensureSpace(16);
-    doc.setFillColor(221, 243, 227);
+    doc.setFillColor(230, 240, 229);
     doc.roundedRect(margin, y, contentWidth, 8, 2, 2, 'F');
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
-    doc.setTextColor(21, 61, 43);
+    doc.setTextColor(37, 63, 45);
     doc.text(title, margin + 3, y + 5.5);
     y += 12;
   };
 
-  const addWrappedLines = (lines, fontSize = 9.5, color = [36, 53, 43]) => {
+  const addWrappedLines = (lines, fontSize = 9.5, color = [37, 53, 42]) => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(fontSize);
     doc.setTextColor(...color);
@@ -52,7 +52,7 @@ export function generateAgroVisionPdf({
   };
 
   // Header Banner
-  doc.setFillColor(21, 61, 43);
+  doc.setFillColor(37, 63, 45);
   doc.rect(0, 0, pageWidth, 30, 'F');
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
@@ -60,7 +60,7 @@ export function generateAgroVisionPdf({
   doc.text('AgroVision', margin, 13);
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(10);
-  doc.setTextColor(221, 243, 227);
+  doc.setTextColor(230, 240, 229);
   doc.text('AI-Powered Smart Agriculture Assistant — Farm & Analysis Report', margin, 20);
   doc.setFontSize(8.5);
   doc.text(

@@ -2,10 +2,12 @@ import { useState } from 'react';
 import { ShieldCheck, Trash2, RotateCcw, Cpu, Info, CheckCircle2 } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { useToast } from '../components/ui/useToast';
 import { storageService } from '../services/storageService';
 import { getModelStatus, loadModel } from '../services/diseaseModelService';
 
 export default function Settings() {
+  const { showToast } = useToast();
   const [prefs, setPrefs] = useState(() => storageService.getPreferences());
   const [farmNameInput, setFarmNameInput] = useState(() => storageService.getPreferences().farmName || '');
   const [modelStatus, setModelStatus] = useState(() => getModelStatus());
@@ -18,12 +20,14 @@ export default function Settings() {
     storageService.savePreferences({ farmName: farmNameInput.trim() });
     setPrefs(storageService.getPreferences());
     setFeedback('Farm workspace name saved locally.');
+    showToast('Farm workspace name saved.');
   };
 
   const handleClearActivity = () => {
     storageService.clearAllActivityData();
     setConfirmClearOpen(false);
     setFeedback('All local activity history, analyses, and farm tasks have been cleared.');
+    showToast('All local activity data cleared.', 'info');
   };
 
   const handleResetPrefs = () => {
@@ -33,15 +37,17 @@ export default function Settings() {
     setFarmNameInput(fresh.farmName || '');
     setConfirmResetOpen(false);
     setFeedback('Application preferences reset to defaults.');
+    showToast('Preferences reset to defaults.', 'info');
   };
 
   const handleCheckModel = async () => {
     const status = await loadModel();
     setModelStatus(status);
+    showToast(status.ready ? 'TF.js model is loaded and ready.' : 'TF.js model files not found.', status.ready ? 'success' : 'info');
   };
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Local Preferences & Info"
         title="Settings & About"
@@ -49,109 +55,105 @@ export default function Settings() {
       />
 
       {feedback && (
-        <div className="flex items-center gap-2 p-3.5 rounded-xl bg-[#DDF3E3] text-[#153D2B] text-xs font-semibold">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
+        <div className="flex items-center gap-2.5 p-4 rounded-2xl bg-[#E6F0E5] text-[#253F2D] text-[14px] font-semibold">
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span>{feedback}</span>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Preferences */}
-        <div className="agro-card p-6 space-y-5">
-          <h2 className="text-lg font-bold text-[#153D2B]">Workspace Preferences</h2>
+        <div className="agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Workspace Preferences</h2>
 
           <form onSubmit={handleSaveFarmName} className="space-y-3">
-            <label htmlFor="farm-name" className="block text-sm font-semibold text-[#153D2B]">
+            <label htmlFor="farm-name" className="block text-[15px] font-semibold text-[#253F2D]">
               Farm / Project Name (Optional, shown on PDF reports)
             </label>
-            <div className="flex gap-2">
+            <div className="flex gap-2.5">
               <input
                 id="farm-name"
                 type="text"
                 value={farmNameInput}
                 onChange={(e) => setFarmNameInput(e.target.value)}
                 placeholder="e.g., Green Valley Plot A"
-                className="flex-1 px-3.5 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               />
               <button
                 type="submit"
-                className="px-4 py-2.5 rounded-xl bg-[#153D2B] text-white text-sm font-semibold hover:bg-[#0F2D1F] cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-[#456B50] text-white text-[15px] font-semibold hover:bg-[#253F2D] cursor-pointer"
               >
                 Save
               </button>
             </div>
           </form>
 
-          <div className="p-4 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4] text-xs space-y-1">
-            <p className="font-bold text-[#153D2B]">Theme Information</p>
-            <p className="text-[#55685D]">
-              AgroVision uses a dedicated high-contrast Light Theme (#F7FAF5 background, #153D2B forest green primary) optimized for outdoor and bright-screen readability.
+          <div className="p-5 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6] text-[14px] space-y-1.5">
+            <p className="font-bold text-[#253F2D]">Theme Information</p>
+            <p className="text-[#788278] leading-relaxed">
+              AgroVision uses a dedicated editorial Light Theme (#FAF9F4 warm cream background, #456B50 sage-forest primary) optimized for outdoor and bright-screen readability.
             </p>
-            <p className="text-[#55685D] pt-1">
-              Sidebar state: <strong>{prefs.sidebarCollapsed ? 'Collapsed' : 'Expanded'}</strong>
+            <p className="text-[#788278] pt-1">
+              Sidebar state: <strong className="text-[#25352A]">{prefs.sidebarCollapsed ? 'Collapsed' : 'Expanded'}</strong>
             </p>
           </div>
         </div>
 
-        {/* Model & App Info */}
-        <div className="agro-card p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#153D2B]">Model &amp; Application Status</h2>
-          <div className="p-4 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4] space-y-2 text-xs">
+        <div className="agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Model &amp; Application Status</h2>
+          <div className="p-5 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6] space-y-3 text-[14px]">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-[#153D2B] flex items-center gap-1.5">
-                <Cpu className="w-4 h-4 text-[#23834D]" />
+              <span className="font-bold text-[#253F2D] flex items-center gap-2">
+                <Cpu className="w-5 h-5 text-[#456B50]" />
                 Plant Disease TF.js Model
               </span>
               <span
-                className={`px-2.5 py-0.5 rounded-full font-bold ${
+                className={`px-3 py-1 rounded-full text-[13px] font-bold ${
                   modelStatus.ready
-                    ? 'bg-[#DDF3E3] text-[#153D2B]'
-                    : 'bg-amber-50 text-amber-800'
+                    ? 'bg-[#E6F0E5] text-[#253F2D]'
+                    : 'bg-[#FCF6E4] text-[#856414]'
                 }`}
               >
                 {modelStatus.ready ? 'Loaded & Ready' : 'Not Loaded'}
               </span>
             </div>
-            <p className="text-[#55685D]">
-              Expected path: <code>/models/plant-disease/model.json</code>
+            <p className="text-[#788278]">
+              Expected path: <code className="text-[#253F2D] font-semibold">/models/plant-disease/model.json</code>
             </p>
             <button
               type="button"
               onClick={handleCheckModel}
-              className="mt-1 px-3 py-1.5 rounded-lg border border-[#E2EAE4] bg-white text-xs font-semibold text-[#153D2B] hover:bg-slate-50 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#E9EDE6] bg-white text-[14px] font-semibold text-[#253F2D] hover:bg-[#E6F0E5]/50 cursor-pointer"
             >
               Check Model Availability
             </button>
           </div>
 
-          <div className="p-4 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4] space-y-1 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#153D2B]">
-              <Info className="w-4 h-4 text-[#23834D]" />
+          <div className="p-5 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6] space-y-1.5 text-[14px]">
+            <div className="flex items-center gap-2 font-bold text-[#253F2D]">
+              <Info className="w-4 h-4 text-[#456B50]" />
               Application Version
             </div>
-            <p className="text-[#55685D]">AgroVision v1.0.0 • Static React + Vite + TensorFlow.js</p>
+            <p className="text-[#788278]">AgroVision v1.1.0 • Static React + Vite + TensorFlow.js</p>
           </div>
         </div>
 
-        {/* Privacy */}
-        <div className="agro-card p-6 space-y-3">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-5 h-5 text-[#23834D]" />
-            <h2 className="text-lg font-bold text-[#153D2B]">Privacy &amp; Data Storage</h2>
+        <div className="agro-card p-7 space-y-3">
+          <div className="flex items-center gap-2.5">
+            <ShieldCheck className="w-6 h-6 text-[#456B50]" />
+            <h2 className="text-2xl font-bold text-[#253F2D]">Privacy &amp; Data Storage</h2>
           </div>
-          <p className="text-sm text-[#55685D] leading-relaxed">
-            AgroVision has <strong>no backend server, no database, no authentication, and no cloud sync</strong>. All plant leaf images are processed locally in your browser memory, and all analyses and farm tasks remain exclusively in your browser&apos;s LocalStorage.
+          <p className="text-[15px] text-[#788278] leading-relaxed">
+            AgroVision has <strong className="text-[#25352A]">no backend server, no database, no authentication, and no cloud sync</strong>. All plant leaf images are processed locally in your browser memory, and all analyses and farm tasks remain exclusively in your browser&apos;s LocalStorage.
           </p>
         </div>
 
-        {/* Data Management */}
-        <div className="agro-card p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#153D2B]">Data Management</h2>
+        <div className="agro-card p-7 space-y-4">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Data Management</h2>
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
               onClick={() => setConfirmClearOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 text-red-700 text-sm font-semibold hover:bg-red-100 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#D98263]/40 bg-[#FBF0EB] text-[#B85738] text-[15px] font-semibold hover:bg-[#F7DFD5] cursor-pointer"
             >
               <Trash2 className="w-4 h-4" />
               Clear Local Activity Data
@@ -159,7 +161,7 @@ export default function Settings() {
             <button
               type="button"
               onClick={() => setConfirmResetOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E2EAE4] bg-white text-[#153D2B] text-sm font-semibold hover:bg-slate-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E9EDE6] bg-white text-[#253F2D] text-[15px] font-semibold hover:bg-[#FAF9F4] cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />
               Reset Preferences

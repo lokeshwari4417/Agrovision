@@ -2,10 +2,12 @@ import { useState, useMemo } from 'react';
 import { FileText, Download, CheckCircle2, AlertCircle } from 'lucide-react';
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
+import { useToast } from '../components/ui/useToast';
 import { storageService } from '../services/storageService';
 import { generateAgroVisionPdf } from '../services/pdfReportService';
 
 export default function ReportGenerator() {
+  const { showToast } = useToast();
   const latest = useMemo(() => {
     return {
       diseaseRecord: storageService.getDiseaseAnalyses()[0] || null,
@@ -103,13 +105,16 @@ export default function ReportGenerator() {
         farmName: prefs.farmName,
       });
       setStatusMsg(`Downloaded ${fileName} successfully.`);
+      showToast(`PDF downloaded: ${fileName}`);
     } catch (err) {
-      setErrorMsg(err?.message || 'Failed to generate PDF report.');
+      const msg = err?.message || 'Failed to generate PDF report.';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
     }
   };
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Client-Side jsPDF Export"
         title="Report Generator"
@@ -126,9 +131,9 @@ export default function ReportGenerator() {
         />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-7 agro-card p-6 space-y-4">
-            <h2 className="text-lg font-bold text-[#153D2B]">Select Sections to Include</h2>
-            <p className="text-xs text-[#55685D]">
+          <div className="lg:col-span-7 agro-card p-7 space-y-4">
+            <h2 className="text-2xl font-bold text-[#253F2D]">Select Sections to Include</h2>
+            <p className="text-[14px] text-[#788278]">
               Only modules with recorded results in your browser are enabled.
             </p>
 
@@ -138,13 +143,13 @@ export default function ReportGenerator() {
                 return (
                   <label
                     key={sec.key}
-                    className={`flex items-center justify-between gap-3 p-4 rounded-xl border transition-colors ${
+                    className={`flex items-center justify-between gap-3 p-4 rounded-2xl border transition-colors ${
                       available
-                        ? 'border-[#E2EAE4] bg-[#F7FAF5] hover:border-[#23834D] cursor-pointer'
-                        : 'border-[#E2EAE4] bg-slate-50 opacity-60 cursor-not-allowed'
+                        ? 'border-[#E9EDE6] bg-[#FAF9F4] hover:border-[#456B50] cursor-pointer'
+                        : 'border-[#E9EDE6] bg-[#FAF9F4]/50 opacity-55 cursor-not-allowed'
                     }`}
                   >
-                    <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex items-center gap-3.5 min-w-0">
                       <input
                         type="checkbox"
                         disabled={!available}
@@ -152,17 +157,17 @@ export default function ReportGenerator() {
                         onChange={(e) =>
                           setSelected((prev) => ({ ...prev, [sec.key]: e.target.checked }))
                         }
-                        className="w-4 h-4 accent-[#153D2B]"
+                        className="w-5 h-5 accent-[#456B50]"
                       />
                       <div className="min-w-0">
-                        <p className="text-sm font-bold text-[#153D2B]">{sec.label}</p>
-                        <p className="text-xs text-[#55685D] truncate">
+                        <p className="text-[16px] font-bold text-[#253F2D]">{sec.label}</p>
+                        <p className="text-[14px] text-[#788278] truncate">
                           {available ? sec.summary : 'No recorded analysis yet'}
                         </p>
                       </div>
                     </div>
                     {available && (
-                      <span className="text-[11px] font-semibold text-[#23834D] shrink-0">
+                      <span className="text-[13px] font-bold text-[#456B50] shrink-0">
                         Ready
                       </span>
                     )}
@@ -172,26 +177,26 @@ export default function ReportGenerator() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 agro-card p-6 flex flex-col justify-between space-y-5 h-fit">
+          <div className="lg:col-span-5 agro-card p-7 flex flex-col justify-between space-y-6 h-fit">
             <div className="space-y-3">
-              <h2 className="text-lg font-bold text-[#153D2B]">Export Summary</h2>
-              <p className="text-sm text-[#55685D]">
+              <h2 className="text-2xl font-bold text-[#253F2D]">Export Summary</h2>
+              <p className="text-[15px] text-[#788278] leading-relaxed">
                 Your PDF will include AgroVision branding, generation timestamp,{' '}
-                <strong>{selectedCount}</strong> selected analysis section
+                <strong className="text-[#253F2D]">{selectedCount}</strong> selected analysis section
                 {selectedCount === 1 ? '' : 's'}, recommendations, and important agricultural limitations.
               </p>
             </div>
 
             {statusMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-[#DDF3E3] text-[#153D2B] text-xs font-semibold">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              <div className="flex items-center gap-2.5 p-4 rounded-xl bg-[#E6F0E5] text-[#253F2D] text-[14px] font-semibold">
+                <CheckCircle2 className="w-5 h-5 shrink-0" />
                 <span>{statusMsg}</span>
               </div>
             )}
 
             {errorMsg && (
-              <div className="flex items-center gap-2 p-3 rounded-xl bg-red-50 text-red-700 text-xs font-semibold">
-                <AlertCircle className="w-4 h-4 shrink-0" />
+              <div className="flex items-center gap-2.5 p-4 rounded-xl bg-[#FBF0EB] text-[#B85738] text-[14px] font-semibold">
+                <AlertCircle className="w-5 h-5 shrink-0" />
                 <span>{errorMsg}</span>
               </div>
             )}
@@ -200,9 +205,9 @@ export default function ReportGenerator() {
               type="button"
               onClick={handleDownload}
               disabled={selectedCount === 0}
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#153D2B] text-white text-sm font-bold hover:bg-[#0F2D1F] disabled:opacity-50 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#456B50] text-white text-[15px] font-bold hover:bg-[#253F2D] disabled:opacity-50 cursor-pointer"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-5 h-5" />
               Download PDF Report
             </button>
           </div>

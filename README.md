@@ -74,6 +74,12 @@ To enable live browser inference:
    ```
 3. Place `model.json`, `group1-shard*.bin`, and `classes.json` inside `public/models/plant-disease/`.
 
+### Model Integration Checklist
+- [ ] `public/models/plant-disease/model.json` (valid TF.js LayersModel with `224×224×3` input)
+- [ ] `public/models/plant-disease/group1-shard*.bin` (all weight shards referenced in `weightsManifest`)
+- [ ] `public/models/plant-disease/classes.json` (ordered JSON array matching model output dimension)
+- [ ] Total model assets kept under Vercel static deployment limits (< 25 MB recommended for fast client download)
+
 ### Model Limitations
 - Trained PlantVillage models are typically captured against uniform backgrounds; field photos with complex backgrounds or poor lighting may reduce accuracy.
 - Always confirm visual disease classifications with a local agricultural extension specialist.
@@ -88,6 +94,9 @@ npm install
 
 # Start development server
 npm run dev
+
+# Run automated unit tests (algorithms, validation, data & storage recovery)
+npm test
 
 # Lint check
 npm run lint

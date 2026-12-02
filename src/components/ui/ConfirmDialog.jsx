@@ -24,22 +24,22 @@ export default function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#253F2D]/35 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="agro-card max-w-md w-full p-6 animate-[fadeSlideUp_0.18s_ease-out]">
-        <div className="flex items-start justify-between gap-3 mb-3">
+      <div className="agro-card max-w-md w-full p-7 animate-[fadeSlideUp_0.18s_ease-out]">
+        <div className="flex items-start justify-between gap-3 mb-4">
           <div className="flex items-center gap-3">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-                destructive ? 'bg-red-50 text-red-600' : 'bg-[#DDF3E3] text-[#153D2B]'
+              className={`w-11 h-11 rounded-2xl flex items-center justify-center ${
+                destructive ? 'bg-[#FBF0EB] text-[#D98263]' : 'bg-[#E6F0E5] text-[#253F2D]'
               }`}
             >
               <AlertTriangle className="w-5 h-5" />
             </div>
-            <h3 id="confirm-dialog-title" className="text-lg font-bold text-[#153D2B]">
+            <h3 id="confirm-dialog-title" className="text-[20px] font-bold text-[#253F2D]">
               {title}
             </h3>
           </div>
@@ -47,29 +47,29 @@ export default function ConfirmDialog({
             type="button"
             onClick={onCancel}
             aria-label="Close dialog"
-            className="p-1.5 rounded-lg text-[#55685D] hover:bg-slate-100 cursor-pointer"
+            className="p-2 rounded-xl text-[#788278] hover:bg-[#FAF9F4] cursor-pointer"
           >
-            <X className="w-4 h-4" />
+            <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-sm text-[#55685D] mb-6 leading-relaxed">{message}</p>
+        <p className="text-[15px] text-[#788278] mb-7 leading-relaxed">{message}</p>
 
         <div className="flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-xl border border-[#E2EAE4] text-sm font-semibold text-[#24352B] hover:bg-slate-50 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl border border-[#E9EDE6] text-[15px] font-semibold text-[#25352A] hover:bg-[#FAF9F4] cursor-pointer"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className={`px-4 py-2 rounded-xl text-sm font-semibold text-white cursor-pointer ${
+            className={`px-5 py-2.5 rounded-xl text-[15px] font-semibold text-white cursor-pointer ${
               destructive
-                ? 'bg-red-600 hover:bg-red-700'
-                : 'bg-[#153D2B] hover:bg-[#0F2D1F]'
+                ? 'bg-[#D98263] hover:bg-[#C06B4D]'
+                : 'bg-[#456B50] hover:bg-[#253F2D]'
             }`}
           >
             {confirmLabel}

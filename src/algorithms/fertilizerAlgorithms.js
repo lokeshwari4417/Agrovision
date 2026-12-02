@@ -1,4 +1,4 @@
-import { getCropById } from '../data/cropsData';
+import { getCropById } from '../data/cropsData.js';
 
 /**
  * General educational fertilizer & nutrient guidance engine.

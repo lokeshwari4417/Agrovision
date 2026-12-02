@@ -23,8 +23,10 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { storageService } from '../services/storageService';
+import { CROPS_DATA } from '../data/cropsData';
 import StatCard from '../components/ui/StatCard';
 import EmptyState from '../components/ui/EmptyState';
+import CropIllustration from '../components/ui/CropIllustration';
 
 const QUICK_ACTIONS = [
   {
@@ -98,44 +100,59 @@ export default function Dashboard() {
     summary.taskCount > 0 ? Math.round((summary.completedTaskCount / summary.taskCount) * 100) : 0;
 
   return (
-    <div className="page-enter space-y-8">
-      {/* Welcome Hero */}
-      <section className="agro-card p-6 sm:p-8 bg-gradient-to-br from-[#153D2B] via-[#1B4D37] to-[#23834D] text-white border-0">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-white/15 text-[#DDF3E3] mb-3">
-              <Activity className="w-3.5 h-3.5" />
-              {prefs.farmName ? `${prefs.farmName} Workspace` : 'Browser-Local Precision Agriculture'}
-            </span>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white tracking-tight">
-              Welcome to AgroVision
-            </h1>
-            <p className="text-sm sm:text-base text-[#DDF3E3]/90 mt-2 leading-relaxed">
-              Diagnose leaf diseases locally with TensorFlow.js, evaluate soil health, rank suitable crops, plan irrigation schedules, and export PDF farm reports—with zero external servers.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
+    <div className="page-enter space-y-10">
+      {/* Editorial Pinterest-Inspired Hero */}
+      <section className="agro-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+        <div className="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-center bg-gradient-to-br from-[#253F2D] to-[#456B50] text-white">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-[13px] font-semibold bg-white/15 text-[#E6F0E5] w-fit mb-4">
+            <Activity className="w-4 h-4" />
+            {prefs.farmName ? `${prefs.farmName} Workspace` : 'Browser-Local Precision Agriculture'}
+          </span>
+          <h1 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold text-white tracking-tight leading-[1.12]">
+            Cultivate Smarter with AgroVision
+          </h1>
+          <p className="text-[15px] sm:text-[17px] text-[#E6F0E5]/95 mt-4 leading-relaxed max-w-xl">
+            Diagnose leaf diseases locally with TensorFlow.js, evaluate soil health, rank suitable crops, plan irrigation schedules, and export PDF reports—with zero external servers.
+          </p>
+          <div className="flex flex-wrap gap-3.5 mt-7">
             <Link
               to="/disease-detection"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#65B879] text-[#153D2B] text-sm font-bold hover:bg-[#77C78A] transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#E8C66A] text-[#253F2D] text-[15px] font-bold hover:bg-[#F0D382] transition-colors"
             >
-              <ScanLine className="w-4 h-4" />
+              <ScanLine className="w-5 h-5" />
               Scan Plant Leaf
             </Link>
             <Link
               to="/soil-analysis"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white/15 text-white text-sm font-semibold hover:bg-white/25 transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white/15 text-white text-[15px] font-semibold hover:bg-white/25 transition-colors"
             >
               Analyze Soil
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         </div>
+
+        <div className="lg:col-span-5 relative min-h-[240px] lg:min-h-full bg-[#E6F0E5]">
+          <img
+            src="/images/hero-farm.jpg"
+            alt="Sunlit organic agricultural crop rows in morning light"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#253F2D]/45 via-transparent to-transparent" />
+          <div className="absolute bottom-5 left-5 right-5 p-4 rounded-2xl bg-white/90 backdrop-blur-md border border-[#E9EDE6]">
+            <p className="text-[13px] font-bold text-[#456B50] uppercase tracking-wider">
+              100% Private &amp; Offline-Capable
+            </p>
+            <p className="text-[14px] text-[#25352A] font-medium mt-0.5">
+              All leaf scans and agronomic calculations run directly in your browser.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Quick Stats (100% real user activity) */}
       <section aria-label="Activity statistics">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           <StatCard
             label="Total Analyses"
             value={summary.totalAnalyses}
@@ -148,57 +165,57 @@ export default function Dashboard() {
             value={summary.diseaseCount + summary.healthyCount}
             hint={`${summary.diseaseCount} disease • ${summary.healthyCount} healthy checks`}
             icon={ScanLine}
-            tone="emerald"
+            tone="sage"
           />
           <StatCard
             label="Agronomy Plans"
             value={summary.soilCount + summary.suitabilityCount + summary.irrigationCount + summary.fertilizerCount}
             hint="Soil, suitability, water & NPK"
             icon={FlaskConical}
-            tone="green"
+            tone="yellow"
           />
           <StatCard
             label="Farm Tasks"
             value={`${summary.completedTaskCount}/${summary.taskCount}`}
             hint={summary.taskCount > 0 ? `${taskCompletionPct}% completed` : 'No tasks scheduled yet'}
             icon={CheckCircle2}
-            tone={summary.pendingTaskCount > 0 ? 'amber' : 'slate'}
+            tone={summary.pendingTaskCount > 0 ? 'terracotta' : 'green'}
           />
         </div>
       </section>
 
       {/* Quick Action Cards */}
       <section>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg sm:text-xl font-bold text-[#153D2B]">Quick Actions</h2>
-          <Link to="/crops" className="text-sm font-semibold text-[#23834D] hover:underline">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#253F2D]">Quick Actions</h2>
+          <Link to="/crops" className="text-[15px] font-semibold text-[#456B50] hover:text-[#253F2D]">
             Browse Crop Library →
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
           {QUICK_ACTIONS.map((item) => {
             const Icon = item.icon;
             return (
               <Link
                 key={item.to}
                 to={item.to}
-                className="agro-card agro-card-hover p-5 flex flex-col justify-between group"
+                className="agro-card agro-card-hover p-6 flex flex-col justify-between group"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#DDF3E3] text-[#153D2B] flex items-center justify-center group-hover:bg-[#153D2B] group-hover:text-white transition-colors">
-                      <Icon className="w-5 h-5" />
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#E6F0E5] text-[#253F2D] flex items-center justify-center group-hover:bg-[#456B50] group-hover:text-white transition-colors">
+                      <Icon className="w-6 h-6" />
                     </div>
-                    <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#F7FAF5] text-[#23834D] border border-[#E2EAE4]">
+                    <span className="text-[13px] font-semibold px-3 py-1 rounded-full bg-[#FAF9F4] text-[#456B50] border border-[#E9EDE6]">
                       {item.badge}
                     </span>
                   </div>
-                  <h3 className="font-bold text-[#153D2B] text-base">{item.title}</h3>
-                  <p className="text-xs text-[#55685D] mt-1 leading-relaxed">{item.desc}</p>
+                  <h3 className="font-bold text-[#253F2D] text-[19px] leading-snug">{item.title}</h3>
+                  <p className="text-[14px] text-[#788278] mt-1.5 leading-relaxed">{item.desc}</p>
                 </div>
-                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-[#23834D]">
+                <div className="mt-5 flex items-center gap-1.5 text-[14px] font-bold text-[#456B50]">
                   Open module
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
             );
@@ -209,38 +226,40 @@ export default function Dashboard() {
       {/* Chart + Recent Activity */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7">
-          <div className="agro-card p-6 h-full">
-            <div className="flex items-center justify-between mb-4">
+          <div className="agro-card p-6 sm:p-7 h-full">
+            <div className="flex items-center justify-between mb-5">
               <div>
-                <h2 className="text-lg font-bold text-[#153D2B]">Module Usage Breakdown</h2>
-                <p className="text-xs text-[#55685D]">Live counts from your local browser history</p>
+                <h2 className="text-2xl font-bold text-[#253F2D]">Module Usage Breakdown</h2>
+                <p className="text-[14px] text-[#788278] mt-0.5">
+                  Live counts from your local browser history
+                </p>
               </div>
-              <Link to="/analytics" className="text-xs font-semibold text-[#23834D] hover:underline">
+              <Link to="/analytics" className="text-[14px] font-semibold text-[#456B50] hover:underline">
                 Full Analytics →
               </Link>
             </div>
             {summary.totalAnalyses === 0 ? (
-              <div className="py-10 text-center">
-                <p className="text-sm font-medium text-[#55685D]">
+              <div className="py-12 text-center">
+                <p className="text-[15px] font-medium text-[#788278]">
                   No analyses recorded yet. Run Soil Analysis, Crop Suitability, or Leaf Detection to see real charts here.
                 </p>
               </div>
             ) : (
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={activityChartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2EAE4" vertical={false} />
-                    <XAxis dataKey="module" tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <BarChart data={activityChartData} margin={{ top: 10, right: 12, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9EDE6" vertical={false} />
+                    <XAxis dataKey="module" tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: '#FFFFFF',
-                        borderColor: '#E2EAE4',
-                        borderRadius: '12px',
-                        fontSize: '12px',
+                        borderColor: '#E9EDE6',
+                        borderRadius: '14px',
+                        fontSize: '14px',
                       }}
                     />
-                    <Bar dataKey="count" name="Analyses" fill="#23834D" radius={[8, 8, 0, 0]} />
+                    <Bar dataKey="count" name="Analyses" fill="#456B50" radius={[10, 10, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -258,28 +277,28 @@ export default function Dashboard() {
               actionTo="/soil-analysis"
             />
           ) : (
-            <div className="agro-card p-6 h-full flex flex-col">
-              <div className="flex items-center justify-between mb-4">
-                <h2 className="text-lg font-bold text-[#153D2B]">Recent Activity</h2>
-                <span className="text-xs text-[#55685D]">{recent.length} latest</span>
+            <div className="agro-card p-6 sm:p-7 h-full flex flex-col">
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-2xl font-bold text-[#253F2D]">Recent Activity</h2>
+                <span className="text-[13px] font-semibold text-[#788278]">{recent.length} latest</span>
               </div>
               <div className="space-y-3 flex-1">
                 {recent.map((item) => (
                   <Link
                     key={item.id}
                     to={item.route}
-                    className="block p-3 rounded-xl border border-[#E2EAE4] hover:bg-[#F7FAF5] transition-colors"
+                    className="block p-3.5 rounded-2xl border border-[#E9EDE6] hover:bg-[#FAF9F4] transition-colors"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[#23834D] uppercase tracking-wide">
+                      <span className="text-[13px] font-bold text-[#456B50] uppercase tracking-wide">
                         {item.type}
                       </span>
-                      <span className="text-[11px] text-[#55685D]">
+                      <span className="text-[13px] text-[#788278]">
                         {new Date(item.timestamp).toLocaleDateString()}
                       </span>
                     </div>
-                    <p className="text-sm font-semibold text-[#153D2B] mt-0.5 truncate">{item.title}</p>
-                    <p className="text-xs text-[#55685D] truncate">{item.detail}</p>
+                    <p className="text-[15px] font-bold text-[#253F2D] mt-0.5 truncate">{item.title}</p>
+                    <p className="text-[14px] text-[#788278] truncate">{item.detail}</p>
                   </Link>
                 ))}
               </div>
@@ -288,35 +307,74 @@ export default function Dashboard() {
         </div>
       </section>
 
+      {/* Crop Information Highlights (Pinterest-style 4-card strip) */}
+      <section>
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-2xl sm:text-[28px] font-extrabold text-[#253F2D]">
+            Featured Crop Guides
+          </h2>
+          <Link to="/crops" className="text-[15px] font-semibold text-[#456B50] hover:text-[#253F2D]">
+            View All 8 Crops →
+          </Link>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {CROPS_DATA.slice(0, 4).map((crop) => (
+            <Link
+              key={crop.id}
+              to={`/crops/${crop.id}`}
+              className="agro-card agro-card-hover overflow-hidden flex flex-col group"
+            >
+              <CropIllustration
+                cropId={crop.id}
+                accentColor={crop.accentColor}
+                badgeBg={crop.badgeBg}
+                banner
+                className="h-36 w-full"
+              />
+              <div className="p-5 flex-1 flex flex-col justify-between">
+                <div>
+                  <span className="text-[13px] font-semibold text-[#456B50]">{crop.category}</span>
+                  <h3 className="text-[20px] font-bold text-[#253F2D] mt-0.5">{crop.name}</h3>
+                  <p className="text-[14px] text-[#788278] mt-1 line-clamp-2">{crop.overview}</p>
+                </div>
+                <span className="mt-4 text-[14px] font-bold text-[#456B50] inline-flex items-center gap-1">
+                  Read guide <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
       {/* Task Progress & Helpful Tips */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 agro-card p-6">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="text-lg font-bold text-[#153D2B]">Farm Task Progress</h2>
-            <Link to="/activities" className="text-xs font-semibold text-[#23834D] hover:underline">
+        <div className="lg:col-span-5 agro-card p-6 sm:p-7">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-bold text-[#253F2D]">Farm Task Progress</h2>
+            <Link to="/activities" className="text-[14px] font-semibold text-[#456B50] hover:underline">
               Manage Tasks →
             </Link>
           </div>
           {summary.taskCount === 0 ? (
-            <p className="text-sm text-[#55685D] py-4">
+            <p className="text-[15px] text-[#788278] py-4 leading-relaxed">
               You have no farm activities scheduled. Add irrigation, fertilizing, or scouting reminders in the Farm Activity Planner.
             </p>
           ) : (
             <div className="space-y-4">
               <div className="flex items-end justify-between">
                 <div>
-                  <p className="text-3xl font-extrabold text-[#153D2B]">{taskCompletionPct}%</p>
-                  <p className="text-xs text-[#55685D]">
+                  <p className="text-4xl font-extrabold text-[#253F2D]">{taskCompletionPct}%</p>
+                  <p className="text-[14px] text-[#788278] mt-1">
                     {summary.completedTaskCount} of {summary.taskCount} tasks completed
                   </p>
                 </div>
-                <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#DDF3E3] text-[#153D2B]">
+                <span className="text-[13px] font-bold px-3 py-1 rounded-full bg-[#E6F0E5] text-[#253F2D]">
                   {summary.pendingTaskCount} pending
                 </span>
               </div>
-              <div className="w-full h-3 rounded-full bg-[#E2EAE4] overflow-hidden">
+              <div className="w-full h-3.5 rounded-full bg-[#E9EDE6] overflow-hidden">
                 <div
-                  className="h-full bg-[#23834D] rounded-full transition-all duration-300"
+                  className="h-full bg-[#456B50] rounded-full transition-all duration-300"
                   style={{ width: `${taskCompletionPct}%` }}
                 />
               </div>
@@ -324,16 +382,16 @@ export default function Dashboard() {
           )}
         </div>
 
-        <div className="lg:col-span-7 agro-card p-6">
-          <div className="flex items-center gap-2 mb-4">
-            <Lightbulb className="w-5 h-5 text-[#23834D]" />
-            <h2 className="text-lg font-bold text-[#153D2B]">Practical Agronomy Tips</h2>
+        <div className="lg:col-span-7 agro-card p-6 sm:p-7">
+          <div className="flex items-center gap-2.5 mb-5">
+            <Lightbulb className="w-6 h-6 text-[#D98263]" />
+            <h2 className="text-2xl font-bold text-[#253F2D]">Practical Agronomy Tips</h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {AGRI_TIPS.map((tip) => (
-              <div key={tip.title} className="p-4 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4]">
-                <h3 className="text-sm font-bold text-[#153D2B] mb-1.5">{tip.title}</h3>
-                <p className="text-xs text-[#55685D] leading-relaxed">{tip.body}</p>
+              <div key={tip.title} className="p-4 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+                <h3 className="text-[16px] font-bold text-[#253F2D] mb-1.5">{tip.title}</h3>
+                <p className="text-[14px] text-[#788278] leading-relaxed">{tip.body}</p>
               </div>
             ))}
           </div>

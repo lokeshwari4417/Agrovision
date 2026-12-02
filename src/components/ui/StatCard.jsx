@@ -1,23 +1,27 @@
 export default function StatCard({ label, value, hint, icon: Icon, tone = 'green' }) {
   const toneStyles = {
-    green: 'bg-[#DDF3E3] text-[#153D2B]',
-    emerald: 'bg-emerald-50 text-[#23834D]',
-    amber: 'bg-amber-50 text-amber-700',
-    slate: 'bg-slate-100 text-slate-700',
+    green: 'bg-[#E6F0E5] text-[#253F2D]',
+    sage: 'bg-[#F1F6F0] text-[#456B50]',
+    terracotta: 'bg-[#FBF0EB] text-[#D98263]',
+    yellow: 'bg-[#FCF6E4] text-[#9C7B1E]',
   };
 
   return (
-    <div className="agro-card p-5 flex items-start justify-between gap-4">
+    <div className="agro-card p-6 flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#55685D]">{label}</p>
-        <p className="text-2xl sm:text-3xl font-extrabold text-[#153D2B] mt-1.5 tabular-nums">
+        <p className="text-[13px] font-bold uppercase tracking-wider text-[#788278]">{label}</p>
+        <p className="text-3xl sm:text-[34px] font-extrabold text-[#253F2D] mt-1.5 tabular-nums leading-none">
           {value}
         </p>
-        {hint && <p className="text-xs text-[#55685D] mt-1 truncate">{hint}</p>}
+        {hint && <p className="text-[13px] text-[#788278] mt-2 truncate">{hint}</p>}
       </div>
       {Icon && (
-        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${toneStyles[tone] || toneStyles.green}`}>
-          <Icon className="w-5 h-5" />
+        <div
+          className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 ${
+            toneStyles[tone] || toneStyles.green
+          }`}
+        >
+          <Icon className="w-6 h-6" />
         </div>
       )}
     </div>

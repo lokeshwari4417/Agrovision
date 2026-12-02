@@ -102,15 +102,25 @@ export async function loadModel() {
     }
 
     const model = await tf.loadLayersModel(MODEL_URL);
-    // Warm up with a zero tensor to verify input/output shapes
+    // Warm up with a zero tensor to verify input/output shapes and class mapping alignment
     const inputShape = model.inputs?.[0]?.shape;
     const targetSize = inputShape?.[1] || 224;
+    let outputClassCount = null;
     tf.tidy(() => {
       const dummy = tf.zeros([1, targetSize, targetSize, 3]);
       const out = model.predict(dummy);
+      const outTensor = Array.isArray(out) ? out[0] : out;
+      outputClassCount = outTensor.shape?.[outTensor.shape.length - 1] ?? null;
       if (Array.isArray(out)) out.forEach((t) => t.dispose());
       else out.dispose();
     });
+
+    if (outputClassCount !== null && outputClassCount !== classes.length) {
+      model.dispose();
+      throw new Error(
+        `Model output dimension (${outputClassCount}) does not match classes.json length (${classes.length}).`
+      );
+    }
 
     loadedModel = model;
     classLabels = classes;

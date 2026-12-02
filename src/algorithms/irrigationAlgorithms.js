@@ -1,4 +1,4 @@
-import { getCropById } from '../data/cropsData';
+import { getCropById } from '../data/cropsData.js';
 
 /**
  * Transparent local irrigation estimation model.

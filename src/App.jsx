@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import AppLayout from './layouts/AppLayout';
 import ErrorBoundary from './components/ErrorBoundary';
+import { ToastProvider } from './components/ui/ToastProvider';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
 const DiseaseDetection = lazy(() => import('./pages/DiseaseDetection'));
@@ -33,9 +34,10 @@ function PageLoader() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ErrorBoundary>
-        <Routes>
+    <ToastProvider>
+      <BrowserRouter>
+        <ErrorBoundary>
+          <Routes>
           <Route element={<AppLayout />}>
             <Route
               path="/"
@@ -146,5 +148,6 @@ export default function App() {
         </Routes>
       </ErrorBoundary>
     </BrowserRouter>
+    </ToastProvider>
   );
 }

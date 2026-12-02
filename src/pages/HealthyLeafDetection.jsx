@@ -3,6 +3,7 @@ import { Leaf, Loader2, CheckCircle2, AlertCircle, History } from 'lucide-react'
 import PageHeader from '../components/ui/PageHeader';
 import LeafUploadZone from '../components/LeafUploadZone';
 import ModelNotReadyCard from '../components/ModelNotReadyCard';
+import { useToast } from '../components/ui/useToast';
 import {
   loadModel,
   isModelReady,
@@ -13,6 +14,7 @@ import { HEALTHY_LEAF_GUIDANCE } from '../data/diseasesData';
 import { storageService } from '../services/storageService';
 
 export default function HealthyLeafDetection() {
+  const { showToast } = useToast();
   const [modelStatus, setModelStatus] = useState(() => getModelStatus());
   const [imageEl, setImageEl] = useState(null);
   const [checking, setChecking] = useState(false);
@@ -52,15 +54,18 @@ export default function HealthyLeafDetection() {
       });
       setResult(saved);
       setHistory(storageService.getHealthyAnalyses());
+      showToast(saved.isHealthy ? 'Healthy leaf verified!' : `Detected: ${saved.condition}`);
     } catch (err) {
-      setError(err?.message || 'Unable to classify leaf image.');
+      const msg = err?.message || 'Unable to classify leaf image.';
+      setError(msg);
+      showToast(msg, 'error');
     } finally {
       setChecking(false);
     }
   };
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Shared Trained Classifier"
         title="Healthy Leaf Verification"
@@ -72,8 +77,8 @@ export default function HealthyLeafDetection() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 agro-card p-6 space-y-5">
-          <h2 className="text-lg font-bold text-[#153D2B]">Upload Leaf Sample</h2>
+        <div className="lg:col-span-6 agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Upload Leaf Sample</h2>
           <LeafUploadZone
             onImageReady={(img) => {
               setImageEl(img);
@@ -88,7 +93,7 @@ export default function HealthyLeafDetection() {
           />
 
           {error && (
-            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+            <div role="alert" className="p-4 rounded-xl bg-[#FBF0EB] border border-[#D98263]/40 text-[14px] text-[#9E4A2E]">
               {error}
             </div>
           )}
@@ -97,58 +102,58 @@ export default function HealthyLeafDetection() {
             type="button"
             onClick={handleVerify}
             disabled={!imageEl || !modelStatus.ready || checking}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#23834D] text-white text-sm font-bold hover:bg-[#1B6B3E] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#456B50] text-white text-[15px] font-bold hover:bg-[#253F2D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {checking ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Checking Leaf Health...
               </>
             ) : (
               <>
-                <Leaf className="w-4 h-4" />
+                <Leaf className="w-5 h-5" />
                 Verify Healthy Leaf Status
               </>
             )}
           </button>
         </div>
 
-        <div className="lg:col-span-6 agro-card p-6">
-          <h2 className="text-lg font-bold text-[#153D2B] mb-4">Verification Result</h2>
+        <div className="lg:col-span-6 agro-card p-7">
+          <h2 className="text-2xl font-bold text-[#253F2D] mb-5">Verification Result</h2>
           {!result ? (
-            <div className="py-12 text-center text-sm text-[#55685D]">
+            <div className="py-14 text-center text-[15px] text-[#788278]">
               Upload a leaf image to run genuine healthy-vs-diseased classification.
             </div>
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div
-                className={`p-5 rounded-2xl border ${
+                className={`p-6 rounded-2xl border ${
                   result.isHealthy
-                    ? 'bg-[#DDF3E3]/60 border-[#65B879]'
-                    : 'bg-amber-50 border-amber-200'
+                    ? 'bg-[#E6F0E5] border-[#8EAA86]'
+                    : 'bg-[#FCF6E4] border-[#E8C66A]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
+                  <div className="flex items-center gap-3">
                     {result.isHealthy ? (
-                      <CheckCircle2 className="w-6 h-6 text-[#23834D]" />
+                      <CheckCircle2 className="w-7 h-7 text-[#456B50]" />
                     ) : (
-                      <AlertCircle className="w-6 h-6 text-amber-700" />
+                      <AlertCircle className="w-7 h-7 text-[#D98263]" />
                     )}
                     <div>
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#55685D]">
+                      <p className="text-[13px] font-bold uppercase tracking-wider text-[#788278]">
                         {result.crop}
                       </p>
-                      <h3 className="text-xl font-extrabold text-[#153D2B]">
+                      <h3 className="text-2xl font-extrabold text-[#253F2D]">
                         {result.isHealthy ? 'Healthy Leaf Confirmed' : `Detected: ${result.condition}`}
                       </h3>
                     </div>
                   </div>
-                  <span className="text-2xl font-extrabold text-[#153D2B] tabular-nums">
+                  <span className="text-3xl font-extrabold text-[#253F2D] tabular-nums">
                     {(result.confidence * 100).toFixed(1)}%
                   </span>
                 </div>
-                <p className="text-sm text-[#24352B] mt-3">
+                <p className="text-[15px] text-[#25352A] mt-4 leading-relaxed">
                   {result.isHealthy
                     ? HEALTHY_LEAF_GUIDANCE.summary
                     : 'The classifier matched disease symptoms rather than a healthy class. Review the AI Disease Detection module for detailed guidance.'}
@@ -156,10 +161,10 @@ export default function HealthyLeafDetection() {
               </div>
 
               <div>
-                <h4 className="text-sm font-bold text-[#153D2B] mb-2">
+                <h4 className="text-[17px] font-bold text-[#253F2D] mb-2.5">
                   General Leaf-Care Recommendations
                 </h4>
-                <ul className="list-disc pl-5 text-xs text-[#55685D] space-y-1.5">
+                <ul className="list-disc pl-5 text-[15px] text-[#788278] space-y-2">
                   {HEALTHY_LEAF_GUIDANCE.careRecommendations.map((rec) => (
                     <li key={rec}>{rec}</li>
                   ))}
@@ -170,27 +175,27 @@ export default function HealthyLeafDetection() {
         </div>
       </div>
 
-      <section className="agro-card p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <History className="w-5 h-5 text-[#23834D]" />
-          <h2 className="text-lg font-bold text-[#153D2B]">Healthy Check History</h2>
+      <section className="agro-card p-7">
+        <div className="flex items-center gap-2.5 mb-5">
+          <History className="w-5 h-5 text-[#456B50]" />
+          <h2 className="text-2xl font-bold text-[#253F2D]">Healthy Check History</h2>
         </div>
         {history.length === 0 ? (
-          <p className="text-sm text-[#55685D]">No healthy leaf checks recorded yet.</p>
+          <p className="text-[15px] text-[#788278]">No healthy leaf checks recorded yet.</p>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {history.slice(0, 6).map((h) => (
-              <div key={h.id} className="p-4 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5]">
+              <div key={h.id} className="p-4 rounded-2xl border border-[#E9EDE6] bg-[#FAF9F4]">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#23834D]">{h.crop}</span>
-                  <span className="text-xs font-bold text-[#153D2B]">
+                  <span className="text-[13px] font-bold text-[#456B50]">{h.crop}</span>
+                  <span className="text-[14px] font-bold text-[#253F2D]">
                     {((h.confidence || 0) * 100).toFixed(1)}%
                   </span>
                 </div>
-                <p className="text-sm font-bold text-[#153D2B] mt-1">
+                <p className="text-[17px] font-bold text-[#253F2D] mt-1">
                   {h.isHealthy ? 'Healthy' : h.condition}
                 </p>
-                <p className="text-[11px] text-[#55685D] mt-1">
+                <p className="text-[13px] text-[#788278] mt-1">
                   {new Date(h.timestamp).toLocaleString()}
                 </p>
               </div>

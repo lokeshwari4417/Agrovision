@@ -10,6 +10,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import PageHeader from '../components/ui/PageHeader';
+import { useToast } from '../components/ui/useToast';
 import { SOIL_TYPES } from '../data/cropsData';
 import { validateSoilInput } from '../algorithms/soilAlgorithms';
 import { evaluateCropSuitability } from '../algorithms/suitabilityAlgorithms';
@@ -25,6 +26,7 @@ const INITIAL_FORM = {
 };
 
 export default function CropSuitability() {
+  const { showToast } = useToast();
   const [form, setForm] = useState(INITIAL_FORM);
   const [errors, setErrors] = useState({});
   const [result, setResult] = useState(null);
@@ -39,35 +41,37 @@ export default function CropSuitability() {
     const validation = validateSoilInput(form);
     if (Object.keys(validation).length > 0) {
       setErrors(validation);
+      showToast('Please enter valid soil parameters.', 'error');
       return;
     }
     const evaluated = evaluateCropSuitability(form);
     const saved = storageService.saveSuitabilityAnalysis(evaluated);
     setResult(saved);
+    showToast(`Top crop match: ${saved.topCrop?.name} (${saved.topCrop?.score}%)`);
   };
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Rule-Based Suitability Matcher"
         title="Crop Suitability Analyzer"
         subtitle="Compare your soil measurements against local crop reference ranges to rank suitability transparently."
       />
 
-      <div className="p-4 rounded-2xl bg-[#DDF3E3]/50 border border-[#65B879]/40 flex items-start gap-3">
-        <Info className="w-5 h-5 text-[#153D2B] shrink-0 mt-0.5" />
-        <p className="text-xs text-[#24352B] leading-relaxed">
+      <div className="p-5 rounded-2xl bg-[#E6F0E5]/70 border border-[#8EAA86]/40 flex items-start gap-3.5">
+        <Info className="w-5 h-5 text-[#253F2D] shrink-0 mt-0.5" />
+        <p className="text-[14px] text-[#25352A] leading-relaxed">
           <strong>Transparent Rule-Based Scoring:</strong> Scores are deterministically computed from soil pH, NPK, moisture, and texture overlap. This is not machine learning and does not guarantee crop yield.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <form onSubmit={handleSubmit} className="lg:col-span-4 agro-card p-6 space-y-4 h-fit">
-          <h2 className="text-lg font-bold text-[#153D2B]">Soil Inputs</h2>
+        <form onSubmit={handleSubmit} className="lg:col-span-4 agro-card p-7 space-y-4 h-fit">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Soil Inputs</h2>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             <div>
-              <label htmlFor="suit-ph" className="block text-sm font-semibold text-[#153D2B] mb-1">
+              <label htmlFor="suit-ph" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                 Soil pH
               </label>
               <input
@@ -76,20 +80,20 @@ export default function CropSuitability() {
                 step="0.1"
                 value={form.ph}
                 onChange={(e) => handleChange('ph', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               />
-              {errors.ph && <p className="text-xs text-red-600 mt-1">{errors.ph}</p>}
+              {errors.ph && <p className="text-[13px] text-[#C06B4D] mt-1">{errors.ph}</p>}
             </div>
 
             <div>
-              <label htmlFor="suit-type" className="block text-sm font-semibold text-[#153D2B] mb-1">
+              <label htmlFor="suit-type" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                 Soil Type
               </label>
               <select
                 id="suit-type"
                 value={form.soilType}
                 onChange={(e) => handleChange('soilType', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               >
                 {SOIL_TYPES.map((t) => (
                   <option key={t} value={t}>
@@ -101,7 +105,7 @@ export default function CropSuitability() {
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label htmlFor="suit-n" className="block text-xs font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="suit-n" className="block text-[13px] font-semibold text-[#253F2D] mb-1">
                   N (mg/kg)
                 </label>
                 <input
@@ -109,11 +113,11 @@ export default function CropSuitability() {
                   type="number"
                   value={form.nitrogen}
                   onChange={(e) => handleChange('nitrogen', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="suit-p" className="block text-xs font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="suit-p" className="block text-[13px] font-semibold text-[#253F2D] mb-1">
                   P (mg/kg)
                 </label>
                 <input
@@ -121,11 +125,11 @@ export default function CropSuitability() {
                   type="number"
                   value={form.phosphorus}
                   onChange={(e) => handleChange('phosphorus', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
                 />
               </div>
               <div>
-                <label htmlFor="suit-k" className="block text-xs font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="suit-k" className="block text-[13px] font-semibold text-[#253F2D] mb-1">
                   K (mg/kg)
                 </label>
                 <input
@@ -133,18 +137,18 @@ export default function CropSuitability() {
                   type="number"
                   value={form.potassium}
                   onChange={(e) => handleChange('potassium', e.target.value)}
-                  className="w-full px-3 py-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                  className="w-full px-3 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
                 />
               </div>
             </div>
             {(errors.nitrogen || errors.phosphorus || errors.potassium) && (
-              <p className="text-xs text-red-600">
+              <p className="text-[13px] text-[#C06B4D]">
                 {errors.nitrogen || errors.phosphorus || errors.potassium}
               </p>
             )}
 
             <div>
-              <label htmlFor="suit-m" className="block text-sm font-semibold text-[#153D2B] mb-1">
+              <label htmlFor="suit-m" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                 Moisture (%)
               </label>
               <input
@@ -152,100 +156,98 @@ export default function CropSuitability() {
                 type="number"
                 value={form.moisture}
                 onChange={(e) => handleChange('moisture', e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               />
-              {errors.moisture && <p className="text-xs text-red-600 mt-1">{errors.moisture}</p>}
+              {errors.moisture && <p className="text-[13px] text-[#C06B4D] mt-1">{errors.moisture}</p>}
             </div>
           </div>
 
           <button
             type="submit"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#153D2B] text-white text-sm font-bold hover:bg-[#0F2D1F] transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#456B50] text-white text-[15px] font-bold hover:bg-[#253F2D] transition-colors cursor-pointer"
           >
-            <Sprout className="w-4 h-4" />
+            <Sprout className="w-5 h-5" />
             Rank Suitable Crops
           </button>
         </form>
 
         <div className="lg:col-span-8 space-y-6">
           {!result ? (
-            <div className="agro-card p-12 text-center text-sm text-[#55685D]">
+            <div className="agro-card p-14 text-center text-[15px] text-[#788278]">
               Enter soil parameters and click <strong>Rank Suitable Crops</strong> to compare all 8 crops in the AgroVision library.
             </div>
           ) : (
             <>
-              {/* Comparison Chart */}
-              <div className="agro-card p-6">
-                <h2 className="text-lg font-bold text-[#153D2B] mb-4">Suitability Score Comparison</h2>
-                <div className="h-64 w-full">
+              <div className="agro-card p-7">
+                <h2 className="text-2xl font-bold text-[#253F2D] mb-5">Suitability Score Comparison</h2>
+                <div className="h-72 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={result.rankings} margin={{ top: 8, right: 10, left: -18, bottom: 0 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2EAE4" vertical={false} />
-                      <XAxis dataKey="name" tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
-                      <YAxis domain={[0, 100]} tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <BarChart data={result.rankings} margin={{ top: 8, right: 10, left: -12, bottom: 0 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E9EDE6" vertical={false} />
+                      <XAxis dataKey="name" tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
+                      <YAxis domain={[0, 100]} tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
                       <Tooltip
                         contentStyle={{
                           backgroundColor: '#FFFFFF',
-                          borderColor: '#E2EAE4',
-                          borderRadius: '12px',
-                          fontSize: '12px',
+                          borderColor: '#E9EDE6',
+                          borderRadius: '14px',
+                          fontSize: '14px',
                         }}
                       />
-                      <Bar dataKey="score" name="Suitability (%)" fill="#23834D" radius={[8, 8, 0, 0]} />
+                      <Bar dataKey="score" name="Suitability (%)" fill="#456B50" radius={[10, 10, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
 
-              {/* Ranked Crop Cards */}
-              <div className="agro-card p-6 space-y-4">
-                <h2 className="text-lg font-bold text-[#153D2B]">Detailed Crop Rankings</h2>
-                <div className="space-y-3">
+              <div className="agro-card p-7 space-y-4">
+                <h2 className="text-2xl font-bold text-[#253F2D]">Detailed Crop Rankings</h2>
+                <div className="space-y-3.5">
                   {result.rankings.map((crop, idx) => (
                     <div
                       key={crop.id}
-                      className="p-4 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] space-y-2"
+                      className="p-5 rounded-2xl border border-[#E9EDE6] bg-[#FAF9F4] space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2.5">
-                          <span className="w-7 h-7 rounded-lg bg-[#153D2B] text-white text-xs font-bold flex items-center justify-center">
+                        <div className="flex items-center gap-3">
+                          <span className="w-8 h-8 rounded-xl bg-[#253F2D] text-white text-[14px] font-bold flex items-center justify-center">
                             #{idx + 1}
                           </span>
                           <div>
-                            <h3 className="font-bold text-[#153D2B]">{crop.name}</h3>
-                            <p className="text-[11px] text-[#55685D]">
+                            <h3 className="text-[19px] font-bold text-[#253F2D]">{crop.name}</h3>
+                            <p className="text-[13px] text-[#788278]">
                               {crop.category} • {crop.season}
                             </p>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2.5">
                           <span
-                            className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                            className={`text-[13px] font-bold px-3 py-1 rounded-full ${
                               crop.score >= 82
-                                ? 'bg-[#DDF3E3] text-[#153D2B]'
+                                ? 'bg-[#E6F0E5] text-[#253F2D]'
                                 : crop.score >= 65
-                                  ? 'bg-amber-50 text-amber-800'
-                                  : 'bg-slate-200 text-slate-700'
+                                  ? 'bg-[#FCF6E4] text-[#856414]'
+                                  : 'bg-[#FBF0EB] text-[#B85738]'
                             }`}
                           >
                             {crop.tier}
                           </span>
-                          <span className="text-lg font-extrabold text-[#153D2B] tabular-nums">
+                          <span className="text-xl font-extrabold text-[#253F2D] tabular-nums">
                             {crop.score}%
                           </span>
                         </div>
                       </div>
 
                       {crop.limitingFactors.length === 0 ? (
-                        <p className="text-xs text-[#23834D] flex items-center gap-1.5">
-                          <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                        <p className="text-[14px] text-[#456B50] flex items-center gap-2 font-medium">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
                           All soil parameters align with reference ranges.
                         </p>
                       ) : (
-                        <ul className="space-y-1">
+                        <ul className="space-y-1.5">
                           {crop.limitingFactors.map((f) => (
-                            <li key={f} className="text-xs text-[#55685D] flex items-start gap-1.5">
-                              <AlertCircle className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
+                            <li key={f} className="text-[14px] text-[#788278] flex items-start gap-2">
+                              <AlertCircle className="w-4 h-4 text-[#D98263] shrink-0 mt-0.5" />
                               <span>{f}</span>
                             </li>
                           ))}

@@ -3,6 +3,7 @@ import { ScanLine, Loader2, CheckCircle2, ShieldAlert, History, Cpu } from 'luci
 import PageHeader from '../components/ui/PageHeader';
 import LeafUploadZone from '../components/LeafUploadZone';
 import ModelNotReadyCard from '../components/ModelNotReadyCard';
+import { useToast } from '../components/ui/useToast';
 import {
   loadModel,
   isModelReady,
@@ -27,6 +28,7 @@ function createThumbnailDataUrl(imgElement) {
 }
 
 export default function DiseaseDetection() {
+  const { showToast } = useToast();
   const [modelStatus, setModelStatus] = useState(() => getModelStatus());
   const [imageEl, setImageEl] = useState(null);
   const [predicting, setPredicting] = useState(false);
@@ -56,29 +58,31 @@ export default function DiseaseDetection() {
     setError('');
     try {
       const prediction = await predictDisease(imageEl, 3);
-      const imageDataUrl = createThumbnailDataUrl(imageEl);
+      // Do not persist uploaded image data URLs permanently in LocalStorage
       const saved = storageService.saveDiseaseAnalysis({
         ...prediction,
-        imageDataUrl,
       });
-      setResult(saved);
+      setResult({ ...saved, imageDataUrl: createThumbnailDataUrl(imageEl) });
       setHistory(storageService.getDiseaseAnalyses());
+      showToast(`Classification complete: ${saved.topPrediction?.disease}`);
     } catch (err) {
-      setError(err?.message || 'Inference failed. Please try another clear leaf image.');
+      const msg = err?.message || 'Inference failed. Please try another clear leaf image.';
+      setError(msg);
+      showToast(msg, 'error');
     } finally {
       setPredicting(false);
     }
   };
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="TensorFlow.js Local Vision"
         title="AI Plant Disease Detection"
         subtitle="Upload a plant leaf image for browser-local MobileNet classification. Images never leave your device."
         action={
-          <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E2EAE4] text-xs font-semibold text-[#153D2B]">
-            <Cpu className="w-4 h-4 text-[#23834D]" />
+          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E9EDE6] text-[14px] font-semibold text-[#253F2D]">
+            <Cpu className="w-4 h-4 text-[#456B50]" />
             <span>
               {modelStatus.loading
                 ? 'Loading TF.js Model...'
@@ -95,9 +99,8 @@ export default function DiseaseDetection() {
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Upload & Run */}
-        <div className="lg:col-span-6 agro-card p-6 space-y-5">
-          <h2 className="text-lg font-bold text-[#153D2B]">1. Upload Leaf Image</h2>
+        <div className="lg:col-span-6 agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">1. Upload Leaf Image</h2>
           <LeafUploadZone
             onImageReady={(img) => {
               setImageEl(img);
@@ -112,7 +115,7 @@ export default function DiseaseDetection() {
           />
 
           {error && (
-            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">
+            <div role="alert" className="p-4 rounded-xl bg-[#FBF0EB] border border-[#D98263]/40 text-[14px] text-[#9E4A2E]">
               {error}
             </div>
           )}
@@ -121,75 +124,73 @@ export default function DiseaseDetection() {
             type="button"
             onClick={handleAnalyze}
             disabled={!imageEl || !modelStatus.ready || predicting}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#153D2B] text-white text-sm font-bold hover:bg-[#0F2D1F] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#456B50] text-white text-[15px] font-bold hover:bg-[#253F2D] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
             {predicting ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
+                <Loader2 className="w-5 h-5 animate-spin" />
                 Running Local Inference...
               </>
             ) : (
               <>
-                <ScanLine className="w-4 h-4" />
+                <ScanLine className="w-5 h-5" />
                 Analyze Leaf Disease
               </>
             )}
           </button>
         </div>
 
-        {/* Results */}
-        <div className="lg:col-span-6 agro-card p-6">
-          <h2 className="text-lg font-bold text-[#153D2B] mb-4">2. Diagnostic Results</h2>
+        <div className="lg:col-span-6 agro-card p-7">
+          <h2 className="text-2xl font-bold text-[#253F2D] mb-5">2. Diagnostic Results</h2>
           {!result ? (
-            <div className="py-12 text-center text-sm text-[#55685D]">
+            <div className="py-14 text-center text-[15px] text-[#788278] leading-relaxed">
               {modelStatus.ready
                 ? 'Upload a clear leaf photo and click "Analyze Leaf Disease" to view genuine model predictions.'
                 : 'Waiting for trained TensorFlow.js model files in public/models/plant-disease/.'}
             </div>
           ) : (
-            <div className="space-y-5">
-              <div className="p-4 rounded-2xl bg-[#F7FAF5] border border-[#E2EAE4]">
-                <div className="flex items-start justify-between gap-3">
+            <div className="space-y-6">
+              <div className="p-5 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+                <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#23834D]">
+                    <span className="text-[13px] font-bold uppercase tracking-wider text-[#456B50]">
                       {result.topPrediction.crop}
                     </span>
-                    <h3 className="text-xl font-extrabold text-[#153D2B]">
+                    <h3 className="text-2xl font-extrabold text-[#253F2D] mt-0.5">
                       {result.topPrediction.disease}
                     </h3>
-                    <p className="text-xs text-[#55685D] mt-0.5">{result.topPrediction.pathogen}</p>
+                    <p className="text-[14px] text-[#788278] mt-0.5">{result.topPrediction.pathogen}</p>
                   </div>
                   <div className="text-right">
-                    <span className="text-2xl font-extrabold text-[#153D2B] tabular-nums">
+                    <span className="text-3xl font-extrabold text-[#253F2D] tabular-nums">
                       {(result.topPrediction.confidence * 100).toFixed(1)}%
                     </span>
-                    <p className="text-[11px] text-[#55685D]">Confidence</p>
+                    <p className="text-[13px] text-[#788278]">Confidence</p>
                   </div>
                 </div>
-                <p className="text-sm text-[#24352B] mt-3 leading-relaxed">
+                <p className="text-[15px] text-[#25352A] mt-4 leading-relaxed">
                   {result.topPrediction.summary}
                 </p>
               </div>
 
-              {/* Top 3 Predictions */}
               <div>
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#55685D] mb-2">
+                <h4 className="text-[14px] font-bold uppercase tracking-wider text-[#788278] mb-3">
                   Top 3 Model Predictions
                 </h4>
-                <div className="space-y-2">
+                <div className="space-y-3">
                   {result.topPredictions.map((pred) => {
                     const pct = (pred.confidence * 100).toFixed(1);
                     return (
-                      <div key={pred.label} className="space-y-1">
-                        <div className="flex justify-between text-xs font-medium">
-                          <span className="text-[#153D2B]">
+                      <div key={pred.label} className="space-y-1.5">
+                        <div className="flex justify-between text-[14px] font-semibold">
+                          <span className="text-[#253F2D]">
                             {pred.crop} — {pred.disease}
                           </span>
-                          <span className="tabular-nums font-bold text-[#23834D]">{pct}%</span>
+                          <span className="tabular-nums font-bold text-[#456B50]">{pct}%</span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-[#E2EAE4] overflow-hidden">
+                        <div className="w-full h-2.5 rounded-full bg-[#E9EDE6] overflow-hidden">
                           <div
-                            className="h-full bg-[#23834D] rounded-full"
+                            className="h-full bg-[#456B50] rounded-full transition-all duration-300"
                             style={{ width: `${Math.min(100, Number(pct))}%` }}
                           />
                         </div>
@@ -199,14 +200,13 @@ export default function DiseaseDetection() {
                 </div>
               </div>
 
-              {/* Symptoms & Prevention */}
               {result.topPrediction.symptoms?.length > 0 && (
                 <div>
-                  <h4 className="text-sm font-bold text-[#153D2B] flex items-center gap-1.5 mb-1.5">
-                    <ShieldAlert className="w-4 h-4 text-amber-600" />
+                  <h4 className="text-[16px] font-bold text-[#253F2D] flex items-center gap-2 mb-2">
+                    <ShieldAlert className="w-5 h-5 text-[#D98263]" />
                     Typical Symptoms
                   </h4>
-                  <ul className="list-disc pl-5 text-xs text-[#55685D] space-y-1">
+                  <ul className="list-disc pl-5 text-[15px] text-[#788278] space-y-1.5">
                     {result.topPrediction.symptoms.map((s) => (
                       <li key={s}>{s}</li>
                     ))}
@@ -215,11 +215,11 @@ export default function DiseaseDetection() {
               )}
 
               <div>
-                <h4 className="text-sm font-bold text-[#153D2B] flex items-center gap-1.5 mb-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-[#23834D]" />
+                <h4 className="text-[16px] font-bold text-[#253F2D] flex items-center gap-2 mb-2">
+                  <CheckCircle2 className="w-5 h-5 text-[#456B50]" />
                   Prevention &amp; Next Steps
                 </h4>
-                <ul className="list-disc pl-5 text-xs text-[#55685D] space-y-1">
+                <ul className="list-disc pl-5 text-[15px] text-[#788278] space-y-1.5">
                   {result.topPrediction.prevention.map((p) => (
                     <li key={p}>{p}</li>
                   ))}
@@ -233,34 +233,33 @@ export default function DiseaseDetection() {
         </div>
       </div>
 
-      {/* Session / Local History */}
-      <section className="agro-card p-6">
-        <div className="flex items-center gap-2 mb-4">
-          <History className="w-5 h-5 text-[#23834D]" />
-          <h2 className="text-lg font-bold text-[#153D2B]">Disease Analysis History</h2>
+      <section className="agro-card p-7">
+        <div className="flex items-center gap-2.5 mb-5">
+          <History className="w-5 h-5 text-[#456B50]" />
+          <h2 className="text-2xl font-bold text-[#253F2D]">Disease Analysis History</h2>
         </div>
         {history.length === 0 ? (
-          <p className="text-sm text-[#55685D]">No disease scans recorded yet.</p>
+          <p className="text-[15px] text-[#788278]">No disease scans recorded yet.</p>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {history.slice(0, 6).map((item) => (
-              <div key={item.id} className="p-4 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] flex gap-3">
+              <div key={item.id} className="p-4 rounded-2xl border border-[#E9EDE6] bg-[#FAF9F4] flex gap-3.5">
                 {item.imageDataUrl && (
                   <img
                     src={item.imageDataUrl}
                     alt={item.topPrediction?.disease || 'Leaf'}
-                    className="w-16 h-16 rounded-lg object-cover shrink-0 border border-[#E2EAE4]"
+                    className="w-16 h-16 rounded-xl object-cover shrink-0 border border-[#E9EDE6]"
                   />
                 )}
                 <div className="min-w-0">
-                  <p className="text-xs font-semibold text-[#23834D]">{item.topPrediction?.crop}</p>
-                  <p className="text-sm font-bold text-[#153D2B] truncate">
+                  <p className="text-[13px] font-bold text-[#456B50]">{item.topPrediction?.crop}</p>
+                  <p className="text-[16px] font-bold text-[#253F2D] truncate">
                     {item.topPrediction?.disease}
                   </p>
-                  <p className="text-xs text-[#55685D]">
+                  <p className="text-[14px] text-[#788278]">
                     {((item.topPrediction?.confidence || 0) * 100).toFixed(1)}% confidence
                   </p>
-                  <p className="text-[11px] text-[#55685D] mt-1">
+                  <p className="text-[13px] text-[#788278] mt-1">
                     {new Date(item.timestamp).toLocaleString()}
                   </p>
                 </div>

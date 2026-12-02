@@ -1,4 +1,4 @@
-import { CROPS_DATA } from '../data/cropsData';
+import { CROPS_DATA } from '../data/cropsData.js';
 
 /**
  * Deterministic rule-based crop suitability scorer.

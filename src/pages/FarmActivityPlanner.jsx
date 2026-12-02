@@ -12,6 +12,7 @@ import {
 import PageHeader from '../components/ui/PageHeader';
 import EmptyState from '../components/ui/EmptyState';
 import ConfirmDialog from '../components/ui/ConfirmDialog';
+import { useToast } from '../components/ui/useToast';
 import { storageService } from '../services/storageService';
 import { CROPS_DATA } from '../data/cropsData';
 
@@ -28,6 +29,7 @@ const EMPTY_FORM = {
 };
 
 export default function FarmActivityPlanner() {
+  const { showToast } = useToast();
   const [tasks, setTasks] = useState(() => storageService.getFarmTasks());
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
@@ -78,6 +80,7 @@ export default function FarmActivityPlanner() {
         description: form.description.trim(),
       });
       setTasks(updated);
+      showToast('Farm activity updated.');
     } else {
       storageService.addFarmTask({
         ...form,
@@ -85,6 +88,7 @@ export default function FarmActivityPlanner() {
         description: form.description.trim(),
       });
       setTasks(storageService.getFarmTasks());
+      showToast('Farm activity added.');
     }
     setFormOpen(false);
     setEditingId(null);
@@ -93,6 +97,7 @@ export default function FarmActivityPlanner() {
   const handleToggle = (task) => {
     const updated = storageService.updateFarmTask(task.id, { completed: !task.completed });
     setTasks(updated);
+    showToast(task.completed ? 'Marked as upcoming.' : 'Activity completed!', 'info');
   };
 
   const handleDelete = () => {
@@ -100,6 +105,7 @@ export default function FarmActivityPlanner() {
     const updated = storageService.deleteFarmTask(deleteTarget.id);
     setTasks(updated);
     setDeleteTarget(null);
+    showToast('Farm activity deleted.', 'info');
   };
 
   const filteredTasks = useMemo(() => {
@@ -123,7 +129,7 @@ export default function FarmActivityPlanner() {
   const pct = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Local Task Manager"
         title="Farm Activity Planner"
@@ -132,27 +138,27 @@ export default function FarmActivityPlanner() {
           <button
             type="button"
             onClick={openCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#153D2B] text-white text-sm font-semibold hover:bg-[#0F2D1F] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#456B50] text-white text-[15px] font-semibold hover:bg-[#253F2D] transition-colors cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-5 h-5" />
             New Activity
           </button>
         }
       />
 
       {/* Progress Bar */}
-      <div className="agro-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="agro-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#55685D]">
+          <p className="text-[13px] font-bold uppercase tracking-wider text-[#788278]">
             Completion Progress
           </p>
-          <p className="text-xl font-extrabold text-[#153D2B] mt-0.5">
+          <p className="text-2xl font-extrabold text-[#253F2D] mt-0.5">
             {completedCount} of {tasks.length} activities completed ({pct}%)
           </p>
         </div>
-        <div className="w-full sm:w-64 h-3 rounded-full bg-[#E2EAE4] overflow-hidden">
+        <div className="w-full sm:w-72 h-3.5 rounded-full bg-[#E9EDE6] overflow-hidden">
           <div
-            className="h-full bg-[#23834D] rounded-full transition-all duration-300"
+            className="h-full bg-[#456B50] rounded-full transition-all duration-300"
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -161,27 +167,27 @@ export default function FarmActivityPlanner() {
       {/* Create / Edit Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#253F2D]/35 backdrop-blur-[2px]"
           role="dialog"
           aria-modal="true"
         >
-          <form onSubmit={handleSave} className="agro-card max-w-lg w-full p-6 space-y-4">
+          <form onSubmit={handleSave} className="agro-card max-w-lg w-full p-7 space-y-4 animate-[fadeSlideUp_0.18s_ease-out]">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#153D2B]">
+              <h2 className="text-2xl font-bold text-[#253F2D]">
                 {editingId ? 'Edit Farm Activity' : 'Create Farm Activity'}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Close modal"
-                className="p-1.5 rounded-lg text-[#55685D] hover:bg-slate-100 cursor-pointer"
+                className="p-2 rounded-xl text-[#788278] hover:bg-[#FAF9F4] cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             <div>
-              <label htmlFor="task-title" className="block text-sm font-semibold text-[#153D2B] mb-1">
+              <label htmlFor="task-title" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                 Activity Title *
               </label>
               <input
@@ -190,12 +196,12 @@ export default function FarmActivityPlanner() {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 placeholder="e.g., Inspect tomato lower leaves for early blight"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               />
             </div>
 
             <div>
-              <label htmlFor="task-desc" className="block text-sm font-semibold text-[#153D2B] mb-1">
+              <label htmlFor="task-desc" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                 Description
               </label>
               <textarea
@@ -204,20 +210,20 @@ export default function FarmActivityPlanner() {
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 placeholder="Optional field notes..."
-                className="w-full px-3.5 py-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label htmlFor="task-crop" className="block text-sm font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="task-crop" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                   Crop
                 </label>
                 <select
                   id="task-crop"
                   value={form.cropName}
                   onChange={(e) => setForm({ ...form, cropName: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px]"
                 >
                   {CROPS_DATA.map((c) => (
                     <option key={c.id} value={c.name}>
@@ -229,14 +235,14 @@ export default function FarmActivityPlanner() {
               </div>
 
               <div>
-                <label htmlFor="task-cat" className="block text-sm font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="task-cat" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                   Category
                 </label>
                 <select
                   id="task-cat"
                   value={form.category}
                   onChange={(e) => setForm({ ...form, category: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px]"
                 >
                   {TASK_CATEGORIES.map((c) => (
                     <option key={c} value={c}>
@@ -247,7 +253,7 @@ export default function FarmActivityPlanner() {
               </div>
 
               <div>
-                <label htmlFor="task-date" className="block text-sm font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="task-date" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                   Due Date *
                 </label>
                 <input
@@ -255,19 +261,19 @@ export default function FarmActivityPlanner() {
                   type="date"
                   value={form.dueDate}
                   onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px]"
                 />
               </div>
 
               <div>
-                <label htmlFor="task-prio" className="block text-sm font-semibold text-[#153D2B] mb-1">
+                <label htmlFor="task-prio" className="block text-[15px] font-semibold text-[#253F2D] mb-1.5">
                   Priority
                 </label>
                 <select
                   id="task-prio"
                   value={form.priority}
                   onChange={(e) => setForm({ ...form, priority: e.target.value })}
-                  className="w-full px-3 py-2.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px]"
                 >
                   {PRIORITIES.map((p) => (
                     <option key={p} value={p}>
@@ -278,19 +284,19 @@ export default function FarmActivityPlanner() {
               </div>
             </div>
 
-            {formError && <p className="text-xs text-red-600">{formError}</p>}
+            {formError && <p className="text-[14px] text-[#C06B4D] font-medium">{formError}</p>}
 
             <div className="flex justify-end gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="px-4 py-2 rounded-xl border border-[#E2EAE4] text-sm font-semibold text-[#24352B] cursor-pointer"
+                className="px-5 py-2.5 rounded-xl border border-[#E9EDE6] text-[15px] font-semibold text-[#25352A] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl bg-[#153D2B] text-white text-sm font-semibold hover:bg-[#0F2D1F] cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-[#456B50] text-white text-[15px] font-semibold hover:bg-[#253F2D] cursor-pointer"
               >
                 {editingId ? 'Save Changes' : 'Add Activity'}
               </button>
@@ -300,16 +306,16 @@ export default function FarmActivityPlanner() {
       )}
 
       {/* Search & Filters */}
-      <div className="agro-card p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <div className="agro-card p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-[#55685D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-5 h-5 text-[#788278] absolute left-4 top-1/2 -translate-y-1/2" />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search activities..."
             aria-label="Search activities"
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-sm focus:bg-white focus:border-[#23834D] outline-none"
+            className="w-full pl-11 pr-4 py-2.5 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[15px] focus:bg-white focus:border-[#456B50] outline-none"
           />
         </div>
 
@@ -319,10 +325,10 @@ export default function FarmActivityPlanner() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer ${
+              className={`px-4 py-2 rounded-xl text-[14px] font-semibold cursor-pointer ${
                 statusFilter === st
-                  ? 'bg-[#153D2B] text-white'
-                  : 'bg-[#F7FAF5] text-[#24352B] border border-[#E2EAE4]'
+                  ? 'bg-[#456B50] text-white'
+                  : 'bg-[#FAF9F4] text-[#25352A] border border-[#E9EDE6]'
               }`}
             >
               {st}
@@ -332,7 +338,7 @@ export default function FarmActivityPlanner() {
             aria-label="Filter by category"
             value={categoryFilter}
             onChange={(e) => setCategoryFilter(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-[#E2EAE4] bg-[#F7FAF5] text-xs font-semibold text-[#153D2B]"
+            className="px-4 py-2 rounded-xl border border-[#E9EDE6] bg-[#FAF9F4] text-[14px] font-semibold text-[#253F2D]"
           >
             <option value="All">All Categories</option>
             {TASK_CATEGORIES.map((c) => (
@@ -354,70 +360,71 @@ export default function FarmActivityPlanner() {
           onAction={openCreate}
         />
       ) : filteredTasks.length === 0 ? (
-        <div className="agro-card p-8 text-center text-sm text-[#55685D]">
+        <div className="agro-card p-10 text-center text-[15px] text-[#788278]">
           No activities match your current filters.
         </div>
       ) : (
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {filteredTasks.map((task) => (
             <div
               key={task.id}
-              className={`agro-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-                task.completed ? 'opacity-75 bg-[#F7FAF5]' : ''
+              className={`agro-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                task.completed ? 'opacity-75 bg-[#FAF9F4]' : ''
               }`}
             >
-              <div className="flex items-start gap-3 min-w-0">
+              <div className="flex items-start gap-3.5 min-w-0">
                 <button
                   type="button"
                   onClick={() => handleToggle(task)}
                   aria-label={task.completed ? 'Mark as pending' : 'Mark as completed'}
-                  className="mt-0.5 text-[#23834D] hover:text-[#153D2B] cursor-pointer shrink-0"
+                  className="mt-0.5 text-[#456B50] hover:text-[#253F2D] cursor-pointer shrink-0"
                 >
                   {task.completed ? (
-                    <CheckCircle2 className="w-5 h-5" />
+                    <CheckCircle2 className="w-6 h-6" />
                   ) : (
-                    <Circle className="w-5 h-5 text-[#9AB8A2]" />
+                    <Circle className="w-6 h-6 text-[#8EAA86]" />
                   )}
                 </button>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h3
-                      className={`font-bold text-sm sm:text-base text-[#153D2B] ${
+                      className={`font-bold text-[18px] text-[#253F2D] ${
                         task.completed ? 'line-through' : ''
                       }`}
                     >
                       {task.title}
                     </h3>
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#DDF3E3] text-[#153D2B]">
+                    <span className="text-[13px] font-semibold px-3 py-0.5 rounded-full bg-[#E6F0E5] text-[#253F2D]">
                       {task.category}
                     </span>
                     <span
-                      className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                      className={`text-[13px] font-semibold px-3 py-0.5 rounded-full ${
                         task.priority === 'High'
-                          ? 'bg-red-50 text-red-700'
+                          ? 'bg-[#FBF0EB] text-[#B85738]'
                           : task.priority === 'Medium'
-                            ? 'bg-amber-50 text-amber-800'
-                            : 'bg-slate-100 text-slate-700'
+                            ? 'bg-[#FCF6E4] text-[#856414]'
+                            : 'bg-[#FAF9F4] text-[#788278] border border-[#E9EDE6]'
                       }`}
                     >
                       {task.priority}
                     </span>
                   </div>
                   {task.description && (
-                    <p className="text-xs text-[#55685D] mt-1">{task.description}</p>
+                    <p className="text-[15px] text-[#788278] mt-1">{task.description}</p>
                   )}
-                  <p className="text-[11px] text-[#55685D] mt-1.5">
-                    Crop: <strong>{task.cropName}</strong> • Due: <strong>{task.dueDate}</strong>
+                  <p className="text-[14px] text-[#788278] mt-1.5">
+                    Crop: <strong className="text-[#25352A]">{task.cropName}</strong> • Due:{' '}
+                    <strong className="text-[#25352A]">{task.dueDate}</strong>
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+              <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
                 <button
                   type="button"
                   onClick={() => openEdit(task)}
                   aria-label="Edit activity"
-                  className="p-2 rounded-lg border border-[#E2EAE4] text-[#153D2B] hover:bg-[#F7FAF5] cursor-pointer"
+                  className="p-2.5 rounded-xl border border-[#E9EDE6] text-[#253F2D] hover:bg-[#E6F0E5]/50 cursor-pointer"
                 >
                   <Pencil className="w-4 h-4" />
                 </button>
@@ -425,7 +432,7 @@ export default function FarmActivityPlanner() {
                   type="button"
                   onClick={() => setDeleteTarget(task)}
                   aria-label="Delete activity"
-                  className="p-2 rounded-lg border border-red-200 text-red-600 hover:bg-red-50 cursor-pointer"
+                  className="p-2.5 rounded-xl border border-[#D98263]/40 text-[#D98263] hover:bg-[#FBF0EB] cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

@@ -20,7 +20,7 @@ import StatCard from '../components/ui/StatCard';
 import EmptyState from '../components/ui/EmptyState';
 import { storageService } from '../services/storageService';
 
-const PIE_COLORS = ['#153D2B', '#23834D', '#65B879', '#9AD3A7', '#B9E4C3', '#DDF3E3'];
+const PIE_COLORS = ['#253F2D', '#456B50', '#8EAA86', '#E8C66A', '#D98263', '#E6F0E5'];
 
 function filterByDays(items, days) {
   if (days === 'all') return items;
@@ -95,13 +95,13 @@ export default function FarmAnalytics() {
   }, [range]);
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <PageHeader
         badge="Real Local Data"
         title="Farm Analytics"
         subtitle="Visualizations generated exclusively from your recorded AgroVision analyses and farm activities."
         action={
-          <div className="flex items-center gap-1.5 bg-white border border-[#E2EAE4] rounded-xl p-1">
+          <div className="flex items-center gap-1.5 bg-white border border-[#E9EDE6] rounded-xl p-1.5">
             {[
               { id: 'all', label: 'All Time' },
               { id: '30', label: '30 Days' },
@@ -111,10 +111,10 @@ export default function FarmAnalytics() {
                 key={opt.id}
                 type="button"
                 onClick={() => setRange(opt.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer ${
+                className={`px-3.5 py-1.5 rounded-lg text-[14px] font-semibold cursor-pointer ${
                   range === opt.id
-                    ? 'bg-[#153D2B] text-white'
-                    : 'text-[#55685D] hover:text-[#153D2B]'
+                    ? 'bg-[#456B50] text-white'
+                    : 'text-[#788278] hover:text-[#253F2D]'
                 }`}
               >
                 {opt.label}
@@ -124,30 +124,34 @@ export default function FarmAnalytics() {
         }
       />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <StatCard
           label="Leaf Classifications"
           value={data.disease.length + data.healthy.length}
           hint={`${data.disease.length} disease • ${data.healthy.length} healthy`}
           icon={ScanLine}
+          tone="green"
         />
         <StatCard
           label="Soil & Suitability"
           value={data.soil.length + data.suitability.length}
           hint={`${data.soil.length} soil • ${data.suitability.length} suitability`}
           icon={FlaskConical}
+          tone="sage"
         />
         <StatCard
           label="Irrigation & NPK"
           value={data.irrigation.length + data.fertilizer.length}
           hint={`${data.irrigation.length} water • ${data.fertilizer.length} fertilizer`}
           icon={Droplets}
+          tone="yellow"
         />
         <StatCard
           label="Task Completion"
           value={`${data.completedTasks}/${data.tasks.length}`}
           hint="All scheduled farm tasks"
           icon={CheckCircle2}
+          tone="terracotta"
         />
       </div>
 
@@ -162,13 +166,13 @@ export default function FarmAnalytics() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Pie Chart: Module Distribution */}
-          <div className="agro-card p-6">
-            <h2 className="text-lg font-bold text-[#153D2B] mb-1">Analysis Distribution</h2>
-            <p className="text-xs text-[#55685D] mb-4">Share of recorded runs across modules</p>
+          <div className="agro-card p-7">
+            <h2 className="text-2xl font-bold text-[#253F2D] mb-1">Analysis Distribution</h2>
+            <p className="text-[14px] text-[#788278] mb-5">Share of recorded runs across modules</p>
             {data.moduleDistribution.length === 0 ? (
-              <p className="text-sm text-[#55685D] py-12 text-center">No analyses in this date range.</p>
+              <p className="text-[15px] text-[#788278] py-12 text-center">No analyses in this date range.</p>
             ) : (
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -177,8 +181,8 @@ export default function FarmAnalytics() {
                       nameKey="name"
                       cx="50%"
                       cy="50%"
-                      innerRadius={52}
-                      outerRadius={88}
+                      innerRadius={56}
+                      outerRadius={94}
                       paddingAngle={3}
                     >
                       {data.moduleDistribution.map((entry, idx) => (
@@ -186,7 +190,7 @@ export default function FarmAnalytics() {
                       ))}
                     </Pie>
                     <Tooltip />
-                    <Legend wrapperStyle={{ fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '13px' }} />
                   </PieChart>
                 </ResponsiveContainer>
               </div>
@@ -194,28 +198,28 @@ export default function FarmAnalytics() {
           </div>
 
           {/* Line Chart: Soil Health Score Trend */}
-          <div className="agro-card p-6">
-            <h2 className="text-lg font-bold text-[#153D2B] mb-1">Soil Health Score Trend</h2>
-            <p className="text-xs text-[#55685D] mb-4">Chronological soil analysis scores (0–100)</p>
+          <div className="agro-card p-7">
+            <h2 className="text-2xl font-bold text-[#253F2D] mb-1">Soil Health Score Trend</h2>
+            <p className="text-[14px] text-[#788278] mb-5">Chronological soil analysis scores (0–100)</p>
             {data.soilTrend.length === 0 ? (
-              <p className="text-sm text-[#55685D] py-12 text-center">
+              <p className="text-[15px] text-[#788278] py-12 text-center">
                 No soil analyses recorded in this range.
               </p>
             ) : (
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={data.soilTrend} margin={{ top: 10, right: 16, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2EAE4" vertical={false} />
-                    <XAxis dataKey="label" tick={{ fill: '#55685D', fontSize: 11 }} axisLine={false} tickLine={false} />
-                    <YAxis domain={[0, 100]} tick={{ fill: '#55685D', fontSize: 11 }} axisLine={false} tickLine={false} />
+                  <LineChart data={data.soilTrend} margin={{ top: 10, right: 16, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9EDE6" vertical={false} />
+                    <XAxis dataKey="label" tick={{ fill: '#788278', fontSize: 12 }} axisLine={false} tickLine={false} />
+                    <YAxis domain={[0, 100]} tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
                     <Tooltip />
                     <Line
                       type="monotone"
                       dataKey="score"
                       name="Soil Score"
-                      stroke="#23834D"
+                      stroke="#456B50"
                       strokeWidth={3}
-                      dot={{ r: 4, fill: '#153D2B' }}
+                      dot={{ r: 5, fill: '#253F2D' }}
                     />
                   </LineChart>
                 </ResponsiveContainer>
@@ -224,22 +228,22 @@ export default function FarmAnalytics() {
           </div>
 
           {/* Bar Chart: Farm Task Completion by Category */}
-          <div className="agro-card p-6 lg:col-span-2">
-            <h2 className="text-lg font-bold text-[#153D2B] mb-1">Farm Tasks by Category</h2>
-            <p className="text-xs text-[#55685D] mb-4">Completed vs. pending tasks</p>
+          <div className="agro-card p-7 lg:col-span-2">
+            <h2 className="text-2xl font-bold text-[#253F2D] mb-1">Farm Tasks by Category</h2>
+            <p className="text-[14px] text-[#788278] mb-5">Completed vs. pending tasks</p>
             {data.taskCategoryData.length === 0 ? (
-              <p className="text-sm text-[#55685D] py-8 text-center">No farm activities scheduled yet.</p>
+              <p className="text-[15px] text-[#788278] py-8 text-center">No farm activities scheduled yet.</p>
             ) : (
-              <div className="h-64 w-full">
+              <div className="h-72 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={data.taskCategoryData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2EAE4" vertical={false} />
-                    <XAxis dataKey="category" tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fill: '#55685D', fontSize: 12 }} axisLine={false} tickLine={false} />
+                  <BarChart data={data.taskCategoryData} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E9EDE6" vertical={false} />
+                    <XAxis dataKey="category" tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fill: '#788278', fontSize: 13 }} axisLine={false} tickLine={false} />
                     <Tooltip />
-                    <Legend wrapperStyle={{ fontSize: '12px' }} />
-                    <Bar dataKey="completed" name="Completed" stackId="a" fill="#23834D" radius={[0, 0, 0, 0]} />
-                    <Bar dataKey="pending" name="Pending" stackId="a" fill="#C4D6C8" radius={[8, 8, 0, 0]} />
+                    <Legend wrapperStyle={{ fontSize: '13px' }} />
+                    <Bar dataKey="completed" name="Completed" stackId="a" fill="#456B50" />
+                    <Bar dataKey="pending" name="Pending" stackId="a" fill="#E8C66A" radius={[10, 10, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>

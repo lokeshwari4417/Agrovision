@@ -2,22 +2,22 @@ import { AlertTriangle, FolderOpen, RefreshCw } from 'lucide-react';
 
 export default function ModelNotReadyCard({ status, onRetry }) {
   return (
-    <div className="agro-card p-6 border-amber-200 bg-amber-50/40">
-      <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-          <AlertTriangle className="w-5 h-5" />
+    <div className="agro-card p-6 sm:p-7 border-[#E8C66A] bg-[#FCF6E4]/60">
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-[#E8C66A]/35 text-[#7A5D12] flex items-center justify-center shrink-0">
+          <AlertTriangle className="w-6 h-6" />
         </div>
         <div className="flex-1 min-w-0">
-          <h3 className="text-base font-bold text-[#153D2B]">
+          <h3 className="text-[20px] font-bold text-[#253F2D]">
             Trained TensorFlow.js Model Not Loaded
           </h3>
-          <p className="text-sm text-[#55685D] mt-1 leading-relaxed">
-            AgroVision never generates fake or random predictions. To run real browser-local inference, place a trained PlantVillage MobileNet TensorFlow.js LayersModel in:
+          <p className="text-[15px] text-[#25352A] mt-1.5 leading-relaxed">
+            AgroVision strictly never generates fake or random predictions. To run real browser-local inference, place a trained PlantVillage MobileNet TensorFlow.js LayersModel in:
           </p>
 
-          <div className="mt-3 p-3 rounded-xl bg-white border border-[#E2EAE4] text-xs font-mono text-[#153D2B] space-y-1">
-            <div className="flex items-center gap-1.5 font-sans font-semibold text-[#55685D] mb-1">
-              <FolderOpen className="w-3.5 h-3.5" />
+          <div className="mt-4 p-4 rounded-2xl bg-white border border-[#E9EDE6] text-[14px] font-mono text-[#253F2D] space-y-1.5">
+            <div className="flex items-center gap-2 font-sans font-bold text-[#788278] mb-1.5">
+              <FolderOpen className="w-4 h-4" />
               <span>Expected Local Model Files:</span>
             </div>
             {(status?.missingFiles?.length
@@ -28,28 +28,28 @@ export default function ModelNotReadyCard({ status, onRetry }) {
                   'public/models/plant-disease/classes.json',
                 ]
             ).map((file) => (
-              <div key={file} className="text-red-700">
+              <div key={file} className="text-[#C06B4D]">
                 • {file}
               </div>
             ))}
           </div>
 
           {status?.error && (
-            <p className="text-xs text-amber-900 mt-2 font-medium">Details: {status.error}</p>
+            <p className="text-[14px] text-[#7A5D12] mt-3 font-medium">Details: {status.error}</p>
           )}
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
+          <div className="mt-5 flex flex-wrap items-center gap-4">
             <button
               type="button"
               onClick={onRetry}
               disabled={status?.loading}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#153D2B] text-white text-xs font-semibold hover:bg-[#0F2D1F] disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#456B50] text-white text-[14px] font-semibold hover:bg-[#253F2D] disabled:opacity-50 cursor-pointer"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${status?.loading ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${status?.loading ? 'animate-spin' : ''}`} />
               {status?.loading ? 'Checking Model Files...' : 'Retry Model Load'}
             </button>
-            <span className="text-xs text-[#55685D]">
-              See README.md for PlantVillage MobileNet conversion steps.
+            <span className="text-[14px] text-[#788278]">
+              See <code className="text-[#253F2D] font-semibold">README.md</code> for PlantVillage MobileNet conversion steps.
             </span>
           </div>
         </div>

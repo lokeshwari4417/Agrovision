@@ -32,109 +32,112 @@ export default function CropDetail() {
   const req = crop.soilRequirements;
 
   return (
-    <div className="page-enter space-y-6">
+    <div className="page-enter space-y-8">
       <Link
         to="/crops"
-        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#23834D] hover:underline"
+        className="inline-flex items-center gap-2 text-[15px] font-semibold text-[#456B50] hover:text-[#253F2D]"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Crop Information Center
       </Link>
 
-      {/* Header Card */}
-      <div className="agro-card p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center gap-6">
-        <CropIllustration
-          cropId={crop.id}
-          accentColor={crop.accentColor}
-          badgeBg={crop.badgeBg}
-          className="w-20 h-20"
-        />
-        <div className="flex-1">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#DDF3E3] text-[#153D2B]">
+      {/* Editorial Header Card */}
+      <div className="agro-card overflow-hidden grid grid-cols-1 md:grid-cols-12">
+        <div className="md:col-span-4">
+          <CropIllustration
+            cropId={crop.id}
+            accentColor={crop.accentColor}
+            badgeBg={crop.badgeBg}
+            banner
+            className="h-56 md:h-full w-full"
+          />
+        </div>
+        <div className="md:col-span-8 p-7 sm:p-9 flex flex-col justify-center">
+          <div className="flex flex-wrap items-center gap-2.5 mb-2">
+            <span className="px-3 py-1 rounded-full text-[13px] font-bold bg-[#E6F0E5] text-[#253F2D]">
               {crop.category}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#F7FAF5] border border-[#E2EAE4] text-[#55685D]">
+            <span className="px-3 py-1 rounded-full text-[13px] font-semibold bg-[#FAF9F4] border border-[#E9EDE6] text-[#788278]">
               {crop.season}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#153D2B]">{crop.name}</h1>
-          <p className="text-sm italic text-[#55685D]">{crop.scientificName}</p>
-          <p className="text-sm text-[#24352B] mt-3 leading-relaxed">{crop.overview}</p>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#253F2D]">{crop.name}</h1>
+          <p className="text-[15px] italic text-[#788278] mt-0.5">{crop.scientificName}</p>
+          <p className="text-[16px] text-[#25352A] mt-4 leading-relaxed">{crop.overview}</p>
         </div>
       </div>
 
       {/* Key Agronomic Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="agro-card p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#153D2B] mb-2">
-            <Thermometer className="w-4 h-4 text-[#23834D]" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="agro-card p-6">
+          <div className="flex items-center gap-2.5 text-[18px] font-bold text-[#253F2D] mb-2">
+            <Thermometer className="w-5 h-5 text-[#456B50]" />
             Temperature
           </div>
-          <p className="text-xs text-[#55685D] leading-relaxed">{crop.temperature}</p>
+          <p className="text-[15px] text-[#788278] leading-relaxed">{crop.temperature}</p>
         </div>
-        <div className="agro-card p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#153D2B] mb-2">
-            <Droplets className="w-4 h-4 text-[#23834D]" />
+        <div className="agro-card p-6">
+          <div className="flex items-center gap-2.5 text-[18px] font-bold text-[#253F2D] mb-2">
+            <Droplets className="w-5 h-5 text-[#456B50]" />
             Water Requirements
           </div>
-          <p className="text-xs text-[#55685D] leading-relaxed">{crop.waterRequirements}</p>
+          <p className="text-[15px] text-[#788278] leading-relaxed">{crop.waterRequirements}</p>
         </div>
-        <div className="agro-card p-5">
-          <div className="flex items-center gap-2 text-sm font-bold text-[#153D2B] mb-2">
-            <Clock className="w-4 h-4 text-[#23834D]" />
+        <div className="agro-card p-6">
+          <div className="flex items-center gap-2.5 text-[18px] font-bold text-[#253F2D] mb-2">
+            <Clock className="w-5 h-5 text-[#456B50]" />
             Growing Duration
           </div>
-          <p className="text-xs text-[#55685D] leading-relaxed">{crop.growingDuration}</p>
+          <p className="text-[15px] text-[#788278] leading-relaxed">{crop.growingDuration}</p>
         </div>
       </div>
 
       {/* Soil & Growing Conditions */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="agro-card p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#153D2B]">Soil &amp; Nutrient Reference Ranges</h2>
-          <p className="text-sm text-[#55685D]">{req.summary}</p>
-          <div className="grid grid-cols-2 gap-3 text-xs">
-            <div className="p-3 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4]">
-              <span className="text-[#55685D] block">Target Soil pH</span>
-              <span className="font-bold text-sm text-[#153D2B]">
+        <div className="agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Soil &amp; Nutrient Reference Ranges</h2>
+          <p className="text-[15px] text-[#788278] leading-relaxed">{req.summary}</p>
+          <div className="grid grid-cols-2 gap-3.5 text-[14px]">
+            <div className="p-4 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+              <span className="text-[#788278] block">Target Soil pH</span>
+              <span className="font-extrabold text-[18px] text-[#253F2D]">
                 {req.phMin} – {req.phMax}
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4]">
-              <span className="text-[#55685D] block">Moisture Band</span>
-              <span className="font-bold text-sm text-[#153D2B]">
+            <div className="p-4 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+              <span className="text-[#788278] block">Moisture Band</span>
+              <span className="font-extrabold text-[18px] text-[#253F2D]">
                 {req.moistureMin}% – {req.moistureMax}%
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4]">
-              <span className="text-[#55685D] block">Nitrogen (N)</span>
-              <span className="font-bold text-sm text-[#153D2B]">
+            <div className="p-4 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+              <span className="text-[#788278] block">Nitrogen (N)</span>
+              <span className="font-extrabold text-[18px] text-[#253F2D]">
                 {req.nitrogenMin} – {req.nitrogenMax} mg/kg
               </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7FAF5] border border-[#E2EAE4]">
-              <span className="text-[#55685D] block">Phosphorus / Potassium</span>
-              <span className="font-bold text-sm text-[#153D2B]">
+            <div className="p-4 rounded-2xl bg-[#FAF9F4] border border-[#E9EDE6]">
+              <span className="text-[#788278] block">Phosphorus / Potassium</span>
+              <span className="font-extrabold text-[16px] text-[#253F2D]">
                 P {req.phosphorusMin}–{req.phosphorusMax} | K {req.potassiumMin}–{req.potassiumMax}
               </span>
             </div>
           </div>
-          <p className="text-xs text-[#55685D]">
-            <strong className="text-[#153D2B]">Preferred Textures:</strong>{' '}
+          <p className="text-[14px] text-[#788278]">
+            <strong className="text-[#253F2D]">Preferred Textures:</strong>{' '}
             {req.preferredSoils.join(', ')}
           </p>
         </div>
 
-        <div className="agro-card p-6 space-y-4">
-          <h2 className="text-lg font-bold text-[#153D2B]">Growing Conditions &amp; Common Diseases</h2>
-          <p className="text-sm text-[#24352B] leading-relaxed">{crop.growingConditions}</p>
+        <div className="agro-card p-7 space-y-5">
+          <h2 className="text-2xl font-bold text-[#253F2D]">Growing Conditions &amp; Common Diseases</h2>
+          <p className="text-[15px] text-[#25352A] leading-relaxed">{crop.growingConditions}</p>
           <div>
-            <h3 className="text-sm font-bold text-[#153D2B] flex items-center gap-1.5 mb-2">
-              <ShieldAlert className="w-4 h-4 text-amber-600" />
+            <h3 className="text-[17px] font-bold text-[#253F2D] flex items-center gap-2 mb-2.5">
+              <ShieldAlert className="w-5 h-5 text-[#D98263]" />
               Common Diseases to Monitor
             </h3>
-            <ul className="list-disc pl-5 text-xs text-[#55685D] space-y-1">
+            <ul className="list-disc pl-5 text-[15px] text-[#788278] space-y-1.5">
               {crop.commonDiseases.map((d) => (
                 <li key={d}>{d}</li>
               ))}
@@ -144,21 +147,21 @@ export default function CropDetail() {
       </div>
 
       {/* General vs Regional Guidance */}
-      <div className="agro-card p-6 space-y-4">
-        <h2 className="text-lg font-bold text-[#153D2B]">Cultivation Guidance</h2>
-        <ul className="space-y-2">
+      <div className="agro-card p-7 space-y-5">
+        <h2 className="text-2xl font-bold text-[#253F2D]">Cultivation Guidance</h2>
+        <ul className="space-y-3">
           {crop.cultivationGuidance.general.map((g) => (
-            <li key={g} className="flex items-start gap-2.5 text-sm text-[#24352B]">
-              <CheckCircle2 className="w-4 h-4 text-[#23834D] shrink-0 mt-0.5" />
+            <li key={g} className="flex items-start gap-3 text-[15px] text-[#25352A]">
+              <CheckCircle2 className="w-5 h-5 text-[#456B50] shrink-0 mt-0.5" />
               <span>{g}</span>
             </li>
           ))}
         </ul>
 
-        <div className="p-4 rounded-xl bg-[#DDF3E3]/50 border border-[#65B879]/40 flex items-start gap-3">
-          <Info className="w-5 h-5 text-[#153D2B] shrink-0 mt-0.5" />
-          <div className="text-xs text-[#24352B]">
-            <strong className="block text-[#153D2B] mb-0.5">
+        <div className="p-5 rounded-2xl bg-[#E6F0E5]/70 border border-[#8EAA86]/40 flex items-start gap-3.5">
+          <Info className="w-5 h-5 text-[#253F2D] shrink-0 mt-0.5" />
+          <div className="text-[14px] text-[#25352A] leading-relaxed">
+            <strong className="block text-[#253F2D] mb-0.5">
               General Guidance vs. Region-Specific Advice
             </strong>
             {crop.cultivationGuidance.regionalNote}
